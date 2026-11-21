@@ -68,6 +68,28 @@ pnpm classes:check  # 拿真实编译产物核对每个 className（需先跑 bu
 
 ## 工作流程
 
+首页的首屏、能力介绍、元信息标题和描述随代码维护。Prismic 的 `Homepage` 继续提供首页分享图，
+`Settings` 继续提供导航和页脚。用药场景指南 `/features/medication/` 是代码维护的静态路由，
+由首页内链和网站地图引出。两页都复用本地小程序码，并给出微信内搜索方式。
+
+### 首页产品演示
+
+`public/assets/product-v100/` 内的截图来自独立 UIUX 仓库
+`c1ffcf6880ea811382ce8728c4fa68d3c8fdc9ef`。沿用 Marketing 的
+`campaigns/LIN-87/demo/capture.mjs` 录制流程，在 Chrome 的 375 CSS 像素手机壳以 2× 输出。
+从 O-14 个人合成场景出发，经原型表单保存独立记录和基础安排，再确认一次并修改安排。
+静态站分发压缩后的 WebP，保留图内「界面示意 · 合成演示数据」。网站也用可抓取的正文说明同样的产品语义。
+
+| 文件 | v100 页面 | 截取位置 |
+| --- | --- | --- |
+| `journal-content.webp` | 102 手帐内容 | 建好安排后从日常回到内容，取到「查看全部记录」 |
+| `plan-history.webp` | 125 安排改动经过 | 保存时间改动后从 120 进入，取到改动列表结尾 |
+| `record-detail.webp` | 122 这条记录 | 从 124 确认后进入，取到历史说明区之前 |
+
+官网从 UIUX 生成共享令牌。在安排与记录区沿用 v100 的浅杏、柔青语义，
+具体取值对应 `design/layouts/regions.css` 与 `design/styles/cards.css`。
+页面布局、网站导航和 CTA 仍由 Brand 维护。v100 的小程序壳、交互和图形组件由截图原样呈现。
+
 **先记住一件事：这是纯静态站。** 内容存在 Prismic，但页面是**构建期**烘出来的
 ——在 Prismic 后台点「发布」，线上不会自己变。任何内容改动都要重新构建并部署。
 
@@ -79,7 +101,8 @@ pnpm classes:check  # 拿真实编译产物核对每个 className（需先跑 bu
 
 | 你要做的事 | 动代码吗 | 在哪做 |
 | --- | --- | --- |
-| 改文案、换图、调导航、改备案号 | 否 | Prismic 后台 |
+| 改首页或用药指南正文 | 是 | `src/app/page.tsx` / `src/app/features/medication/page.tsx` |
+| 改 CMS 页文案、换图、调导航、改备案号 | 否 | Prismic 后台 |
 | 新增一个内容页（`/pricing`、`/faq`…） | 否 | Prismic 后台 |
 | 新增一种版块（slice） | 是 | 本仓库 + CLI |
 | 新增一种页面类型 | 是 | 本仓库 + CLI，**三处同步** |
@@ -87,7 +110,7 @@ pnpm classes:check  # 拿真实编译产物核对每个 className（需先跑 bu
 
 ### A. 改内容（不动代码）
 
-1. Prismic 后台改 `Homepage` / `Page` / `Settings`，点发布
+1. Prismic 后台改 `Homepage` 分享图、`Page` 或 `Settings`，点发布
 2. 回到本仓库跑 `pnpm build`
 3. 把 `out/` 同步到服务器
 
@@ -104,7 +127,7 @@ pnpm classes:check  # 拿真实编译产物核对每个 className（需先跑 bu
 5. 要进导航：`Settings` → 主导航 / 页脚导航 加一条，链接填 `/pricing`
 6. 重新构建部署
 
-UID 取值要避开已被静态路由占用的名字：**`news`**、**`changelog`**、**`beliefs`**、
+UID 取值要避开静态路由使用的名字：**`features`**、**`news`**、**`changelog`**、**`beliefs`**、
 **`slice-simulator`**。撞上了产物路径会冲突。
 
 ### C. 新增一种版块（slice）—— 要动代码
@@ -250,7 +273,7 @@ Prismic 图片托管在 imgix（海外域名）。内容虽然在构建期已烘
 
 | 变量 | 说明 |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | 站点根 URL。构建期烘进 OG 图 / canonical / sitemap，每个环境都要传对 |
+| `NEXT_PUBLIC_SITE_URL` | 站点根 URL，默认 `https://www.lingerer.cn`。构建期写入 OG、canonical 和 sitemap。预发可覆盖 |
 | `PRISMIC_ACCESS_TOKEN` | 仓库 API 设为 private 时必需；预发构建查询非 master ref 也必需 |
 | `PRISMIC_RELEASE_LABEL` | **仅预发构建**：要构建的 Release 名称 |
 

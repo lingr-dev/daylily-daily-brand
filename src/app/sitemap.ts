@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { medicationGuide } from "@/lib/product-pages";
 import { site } from "@/lib/site";
 import { createClient, isReleaseBuild } from "@/prismicio";
 
@@ -46,6 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: absolute("/"), changeFrequency: "weekly", priority: 1 },
+    { url: absolute(medicationGuide.path) },
     { url: absolute("/news/"), changeFrequency: "weekly", priority: 0.8 },
     { url: absolute("/beliefs/"), changeFrequency: "weekly", priority: 0.8 },
     {

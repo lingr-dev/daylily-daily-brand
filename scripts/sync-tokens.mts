@@ -13,7 +13,8 @@
  *   pnpm tokens:check     重新生成并与工作区比对，不一致 exit 1
  *
  * 只取品牌站用得上的（纸面/墨色/描边/落地页色/微信绿/圆角/字号/字体/阴影/动效）。
- * 磁贴色、亲情版金、反馈色、萱草橙主行动色、原型脚手架色一概不取 —— 那些属于小程序壳内。
+ * v100 的安排与记录用色按 design/layouts/regions.css 取三项底层令牌。
+ * 其余磁贴色、亲情版金、反馈色、萱草橙主行动色和原型脚手架色留在小程序内。
  * 间距不取：--sp-* 是 4/8/16/24/32/48，与 Tailwind 默认的 1/2/4/6/8/12 逐档相等，没有可同步的东西。
  */
 import { readFile, writeFile } from "node:fs/promises";
@@ -175,6 +176,15 @@ const COLORS: Group[] = [
     title: "橙色系文字档",
     note: "官网主色是 peach 不是萱草橙，但橙色系文字仍只有这一个合规值",
     picks: [{ from: "brand-deep", to: "brand-deep" }],
+  },
+  {
+    title: "v100 安排与记录",
+    note: "与 design/layouts/regions.css、design/styles/cards.css 共用底色和记录用墨。",
+    picks: [
+      { from: "brand-wash", to: "brand-wash" },
+      { from: "tile-plans-from", to: "tile-plans-from" },
+      { from: "tile-plans-ink", to: "tile-plans-ink" },
+    ],
   },
   {
     title: "微信绿",

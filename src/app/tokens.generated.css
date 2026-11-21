@@ -58,6 +58,12 @@
      官网主色是 peach 不是萱草橙，但橙色系文字仍只有这一个合规值 */
   --color-brand-deep: #9A3412;                                     /* 萱草橙墨 · 纸面 6.83:1，橙色系文字唯一合规值 */
 
+  /* ── v100 安排与记录 ──
+     与 design/layouts/regions.css、design/styles/cards.css 共用底色和记录用墨。 */
+  --color-brand-wash: #FFEDD5;                                     /* 桃雾 · 图标底、选中软填充 */
+  --color-tile-plans-from: #DEEDEB;                                /* 柔青染 · 我的小记 —— 与 --brand-secondary 同源 */
+  --color-tile-plans-ink: #2A514C;                                 /* 5.72:1 */
+
   /* ── 微信绿 ──
      外部品牌常量，不随皮肤变。用于「打开小程序」这一具体 affordance */
   --color-wechat-green: #07C160;                                   /* 微信品牌绿 */
