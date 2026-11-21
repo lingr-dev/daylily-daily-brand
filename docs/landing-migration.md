@@ -1,5 +1,7 @@
 # 落地页迁移方案：`landing-page.html` → Prismic 内容架构
 
+> 本文记录历史迁移。当前 Brand 使用平级 UIUX 检出同步令牌，参见 [README](../README.md#e-改设计令牌)。
+
 把 `uiux/prototypes/daylily-daily/landing-page.html`（848 行单页落地页）迁到本仓库的
 Prismic 内容架构上，成为 `homepage` 单例的内容；同时把本站的视觉词汇对齐到
 `uiux/` 的设计令牌系统，让两个仓库不再各活各的。

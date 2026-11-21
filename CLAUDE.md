@@ -7,12 +7,10 @@
 
 改动这个仓库前，先知道下面这些边界 —— 它们不是风格偏好，越过去会直接坏掉。
 
-## 工作仓库 submodule 只拉一级
+## 独立工作仓库
 
-`req-specs/` 与 `uiux/` 是顶层 git submodule，只读。同步只用
-`git submodule sync` 和 `git submodule update --init`，**禁止** `--recursive`。
-`uiux` 内嵌套的 `req-specs/` 保持未初始化（`git submodule status` 前缀 `-`）是预期状态，
-不要为「去重」改写子仓库自己的 `.gitmodules`。
+UIUX 和需求规格使用平级独立仓库。设计令牌脚本从 `../daylily-daily-uiux`
+读取源文件，可用 `DAYLILY_UIUX_DIR` 覆盖。站点构建使用已提交的生成物。
 
 ## 纯静态导出的硬边界
 
@@ -83,10 +81,10 @@ npx prismic docs list       # 官方文档可离线查
 
 ## 样式
 
-- **设计令牌的真相在 `uiux/`，不在本仓库。**
+- **设计令牌的真相在独立 UIUX 仓库。**
   `src/app/tokens.generated.css` 由 `scripts/sync-tokens.mts` 从
-  `uiux/prototypes/daylily-daily/themes/tokens.css` 生成，**不要手改**。
-  改色改上游，然后 `pnpm tokens:sync`；`pnpm tokens:check` 在 CI 里拦漂移。
+  上游的 `prototypes/daylily-daily/themes/tokens.css` 生成，**不要手改**。
+  改色改上游，然后运行 `pnpm tokens:sync`。用 `pnpm tokens:check` 对照选定的 UIUX 检出。
 
   只用语义 token，不写字面色值：
 
@@ -99,9 +97,9 @@ npx prismic docs list       # 官方文档可离线查
   | 版式 | `text-display` / `text-title-1`…`text-caption` |
   | 本站独有 | `py-section` / `py-section-lg` / `max-w-content` / `rounded-card` |
 
-  命名沿用 `uiux/` 的通道名，好让两个仓库的 markup 读起来是同一套词汇。
+  命名沿用 UIUX 的通道名，好让两个仓库的 markup 读起来是同一套词汇。
   **不要再自建平行词汇** —— 本仓库此前就自建过一套 `text-ink` / `bg-canvas` /
-  `border-line`，与上游一一对应却互不相识；那正是 `uiux/` 的
+  `border-line`，与上游一一对应却互不相识；那正是 UIUX 的
   `themes/README.md` 三轮整理反复在消灭的东西。
 
 - **`marketing-peach` 与 `marketing-jade` 不可作文字色。**
@@ -111,9 +109,8 @@ npx prismic docs list       # 官方文档可离线查
 
 - **不要拼动态 class 名**（`lg:grid-cols-${n}`）。Tailwind 靠扫描源码收集 class，
   拼出来的不会被生成。用完整 class 字符串查表。
-  注意 Tailwind **只扫 `src/`**（`globals.css` 里 `source(none)` + `@source "../"`）——
-  submodule 不在 `.gitignore` 里，不关掉自动探测的话原型页的类名会被一并收进产物
-  （实测 CSS 从 5.3KB 涨到 15.3KB gzip）。在 `src/` 之外新增 markup 目录时要补 `@source`。
+  注意 Tailwind **只扫 `src/`**（`globals.css` 里 `source(none)` + `@source "../"`）。
+  在 `src/` 之外新增 markup 目录时要补 `@source`。
 - 站点承诺单一亮色外观，不做 dark mode。
 - 不加载中文 webfont（体积以 MB 计）。需要品牌字型时用 `next/font/local` 加载
   **子集化**后的字体，且只用于大标题。

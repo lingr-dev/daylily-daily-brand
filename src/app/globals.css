@@ -1,13 +1,7 @@
 @import "tailwindcss" source(none);
 @import "./tokens.generated.css";
 
-/* Tailwind v4 默认从项目根自动探测 content，而 uiux/ 与 req-specs/ 是 checkout
-   在仓库里的 submodule —— 它们不在 .gitignore 里，于是原型页的类名会被一并
-   收进产物（实测多出 text-6xl / min-h-screen / animate-pulse / blur-3xl 等
-   本站根本不用的规则）。关掉自动探测，显式只扫 src/。
-
-   代价：放到 src/ 之外的 markup 不会被扫描。本站所有组件都在 src/ 下，
-   真要新增目录，在这里补一条 @source 即可。 */
+/* 站点组件集中在 src/。在其他目录新增模板时需补充 @source。 */
 @source "../";
 
 /* ==========================================================================

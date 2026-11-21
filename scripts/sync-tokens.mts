@@ -1,12 +1,10 @@
 /**
  * 设计令牌同步。
  *
- * 真相在 `uiux/prototypes/daylily-daily/themes/tokens.css`（submodule，只读）。
+ * 真相在独立 UIUX 仓库的 `prototypes/daylily-daily/themes/tokens.css`。
  * 本脚本从那里抽出品牌站需要的子集，生成 `src/app/tokens.generated.css`。
  *
- * 为什么是「生成 + 提交产物」而不是构建期直接 @import submodule：
- * 品牌站是独立部署的静态站，构建不该押在「CI 能不能 clone 一个私有 submodule」上。
- * 生成物提交进仓库，日常构建读它；漂移由 `--check` 在 CI 里抓。
+ * 品牌站的静态构建读取已提交的生成物。同步和校验时才读取独立 UIUX 仓库。
  *
  * 运行（Node 24 原生跑 TS）：
  *   pnpm tokens:sync      重新生成
@@ -22,10 +20,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE = join(
-  ROOT,
-  "uiux/prototypes/daylily-daily/themes/tokens.css",
-);
+const UIUX_ROOT = process.env.DAYLILY_UIUX_DIR || join(ROOT, "..", "daylily-daily-uiux");
+const SOURCE = join(UIUX_ROOT, "prototypes/daylily-daily/themes/tokens.css");
 const OUTPUT = join(ROOT, "src/app/tokens.generated.css");
 
 /* ────────────────────────────────────────────────────────────────────────
@@ -291,13 +287,10 @@ function build(decls: Decl[]): string {
   out.push(
     "/* 由 scripts/sync-tokens.mts 生成，请勿手改。",
     " *",
-    " * 真相来源：uiux/prototypes/daylily-daily/themes/tokens.css",
-    " * 具体是哪个上游 commit，看父仓库的 submodule 指针 —— 那才是权威记录。",
-    " * 这里**不**抄一份：抄了的话每次 bump submodule 都会让 tokens:check 报漂移，",
-    " * 哪怕一个令牌都没动。会误报的检查没人会看。",
+    " * 真相来源：独立 daylily-daily-uiux 仓库的 prototypes/daylily-daily/themes/tokens.css。",
     " *",
     " * 改颜色请改上游，然后跑 `pnpm tokens:sync`。",
-    " * `pnpm tokens:check` 会在 CI 里把漂移变成构建失败。",
+    " * `pnpm tokens:check` 对照当前选定的 UIUX 检出。",
     " *",
     " * 命名沿用 uiux 的通道名（content-primary / surface-base / sand …）而不是",
     " * tokens.css 的语义名（ink / paper / hair）—— 通道名才是两边 markup 里实际",
@@ -381,17 +374,11 @@ async function main() {
   let css: string;
   try {
     css = await readFile(SOURCE, "utf8");
-  } catch {
-    const hint =
-      `读不到 ${SOURCE}\n` +
-      "uiux submodule 没有 checkout。同步用：\n" +
-      "  git submodule sync && git submodule update --init\n" +
-      "（只拉一级，禁止 --recursive —— 见 CLAUDE.md）";
-    if (check) {
-      console.warn(`⚠ 跳过令牌校验：${hint}`);
-      return; // 没有 submodule 时不让校验变成构建阻塞
-    }
-    throw new Error(hint);
+  } catch (error) {
+    throw new Error(
+      `读不到 ${SOURCE}。请检出平级 daylily-daily-uiux 仓库，或用 DAYLILY_UIUX_DIR 指定其位置。`,
+      { cause: error },
+    );
   }
 
   const generated = build(parseRootDecls(css));
