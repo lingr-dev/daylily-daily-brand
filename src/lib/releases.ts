@@ -1,10 +1,76 @@
+import type * as prismic from "@prismicio/client";
 import type { Content } from "@prismicio/client";
+import localReleases from "../../content/releases/releases.json";
 
 /**
  * 更新日志的派生逻辑。
  *
  * 纯函数、不依赖 React —— 分组与节奏指标全在构建期算好，产物里就是最终结果。
  */
+
+interface LocalReleaseRecord {
+  uid: string;
+  version: string;
+  released_at: string;
+  title: string;
+  summary: string[];
+  is_major: boolean;
+  changes: {
+    kind: "feature" | "improvement" | "fix";
+    description: string;
+  }[];
+}
+
+function toLocalReleaseDocument(
+  item: LocalReleaseRecord,
+): Content.ReleaseNoteDocument {
+  const publishedIso = `${item.released_at}T00:00:00+0000` as `${number}-${number}-${number}T${number}:${number}:${number}+0000`;
+
+  return {
+    id: `local-${item.uid}`,
+    uid: item.uid,
+    url: null,
+    type: "release_note",
+    href: "",
+    tags: [],
+    first_publication_date: publishedIso,
+    last_publication_date: publishedIso,
+    slugs: [item.uid],
+    linked_documents: [],
+    lang: "zh-cn",
+    alternate_languages: [],
+    data: {
+      version: item.version,
+      released_at: item.released_at as prismic.DateField,
+      title: item.title,
+      summary: item.summary.map((text) => ({
+        type: "paragraph" as const,
+        text,
+        spans: [],
+      })) as prismic.RichTextField,
+      is_major: item.is_major,
+      link: { link_type: "Any" } as Content.ReleaseNoteDocument["data"]["link"],
+      changes: item.changes as Content.ReleaseNoteDocument["data"]["changes"],
+    },
+  };
+}
+
+/**
+ * 合并 Prismic 与本地仓库收录的发布记录。
+ *
+ * 同 uid 以 Prismic 远端为准：本地稿件在推送 Prismic 之前即可随静态构建上线，
+ * 经 scripts/publish-releases.mts 写入 Prismic 后自动由远端接管，不产生重复条目。
+ */
+export function mergeReleaseNotes(
+  prismicNotes: readonly Content.ReleaseNoteDocument[],
+): Content.ReleaseNoteDocument[] {
+  const remoteUids = new Set(prismicNotes.map((note) => note.uid));
+  const localExtras = (localReleases as LocalReleaseRecord[])
+    .filter((item) => !remoteUids.has(item.uid))
+    .map(toLocalReleaseDocument);
+
+  return [...prismicNotes, ...localExtras];
+}
 
 /** 时间轴上的一条发布。`releasedAt` 已确认非空，由 toTimeline() 保证。 */
 export type TimelineEntry = {

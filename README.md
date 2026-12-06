@@ -70,21 +70,24 @@ pnpm classes:check  # 拿真实编译产物核对每个 className（需先跑 bu
 
 首页的首屏、能力介绍、元信息标题和描述随代码维护。Prismic 的 `Homepage` 继续提供首页分享图，
 `Settings` 继续提供导航和页脚。用药场景指南 `/features/medication/` 是代码维护的静态路由，
-由首页内链和网站地图引出。两页都复用本地小程序码，并给出微信内搜索方式。
+由首页内链和网站地图引出。两页分别使用专属本地小程序码（`qrcode-public-intro.png` 与 `qrcode-medication-guide.png`），并给出微信内搜索方式。
 
 ### 首页产品演示
 
-`public/assets/product-v100/` 内的截图来自独立 UIUX 仓库
-`c1ffcf6880ea811382ce8728c4fa68d3c8fdc9ef`。沿用 Marketing 的
-`campaigns/LIN-87/demo/capture.mjs` 录制流程，在 Chrome 的 375 CSS 像素手机壳以 2× 输出。
-从 O-14 个人合成场景出发，经原型表单保存独立记录和基础安排，再确认一次并修改安排。
-静态站分发压缩后的 WebP，保留图内「界面示意 · 合成演示数据」。网站也用可抓取的正文说明同样的产品语义。
+`public/assets/product-v100/` 内的截图来自独立 UIUX 仓库最新 `v100` 原型（`a16967fe`）。
+沿用 Marketing 的 `campaigns/LIN-87/demo/capture.mjs` 录制流程，在 Chrome 的手机壳（390px / 375px CSS 宽度）以 2× 输出并压缩为 WebP，保留图内「界面示意 · 合成演示数据」。网站也用可抓取的正文说明同样的产品语义。
 
 | 文件 | v100 页面 | 截取位置 |
 | --- | --- | --- |
-| `journal-content.webp` | 102 手帐内容 | 建好安排后从日常回到内容，取到「查看全部记录」 |
-| `plan-history.webp` | 125 安排改动经过 | 保存时间改动后从 120 进入，取到改动列表结尾 |
+| `home-daily.webp` | 101 手帐首页（个人手帐） | 个人合成场景下建好计划后的今日手帐首屏，含规律计划、事实存证与今日行动清单 |
+| `plan-history.webp` | 125 计划改动经过 | 保存时间改动后从 120 进入，取到改动列表结尾 |
 | `record-detail.webp` | 122 这条记录 | 从 124 确认后进入，取到历史说明区之前 |
+| `journal-types.webp` | 118 选择手帐类型 | 个人手帐、照护手帐与交换手帐三种分类说明 |
+| `mine-journals.webp` | 109 我的手帐（`#j1` 完整清单） | 含全部、个人、照护、交换分类筛选与多本手帐管理 |
+| `care-home.webp` | 101 手帐首页（`#care` 照护手帐） | 照护交接、最近代记与今日行动清单 |
+| `exchange-home.webp` | 101 手帐首页（`#exchange` 交换手帐） | 最近七天互见日历、发微信鼓励与今天的只读对页 |
+
+`public/assets/product-pc/pc-desktop-preview.webp` 为 PC 网页端定稿界面示意（1920×1203 WebP，基于桌面定稿在 Chrome 1440×860 视口 2× 渲染并压制），随首页「多端延伸与新能力」区块以「即将上线」标注展示。
 
 官网从 UIUX 生成共享令牌。在安排与记录区沿用 v100 的浅杏、柔青语义，
 具体取值对应 `design/layouts/regions.css` 与 `design/styles/cards.css`。

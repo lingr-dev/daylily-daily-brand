@@ -1,6 +1,14 @@
 import { Container } from "@/components/Container";
 
-export function MiniProgramAccess() {
+export function MiniProgramAccess({
+  qrSrc = "/assets/qrcode.png",
+  qrAlt = "萱草日签小程序码",
+  description = "手机打开微信，在「搜一搜」输入「萱草日签」，选择同名小程序。也可以用微信扫描小程序码。",
+}: {
+  qrSrc?: string;
+  qrAlt?: string;
+  description?: string;
+}) {
   return (
     <section id="cta" aria-labelledby="mini-program-heading" className="scroll-mt-20 py-12 md:py-section">
       <Container>
@@ -10,14 +18,14 @@ export function MiniProgramAccess() {
               <span className="inline-block">在微信里使用</span><span className="inline-block">萱草日签</span>
             </h2>
             <p className="mt-4 max-w-md text-body-lg text-content-secondary">
-              手机打开微信，在「搜一搜」输入「萱草日签」，选择同名小程序。也可以用微信扫描小程序码。
+              {description}
             </p>
           </div>
           {/* 小程序码沿用原图，保留扫码清晰度。 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/assets/qrcode.png"
-            alt="萱草日签小程序码"
+            src={qrSrc}
+            alt={qrAlt}
             width={176}
             height={176}
             loading="lazy"

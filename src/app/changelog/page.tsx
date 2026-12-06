@@ -3,7 +3,12 @@ import { SliceZone } from "@prismicio/react";
 import { Container } from "@/components/Container";
 import { ReleaseCadence } from "@/components/ReleaseCadence";
 import { ReleaseEntry } from "@/components/ReleaseEntry";
-import { groupByYear, releaseCadence, toTimeline } from "@/lib/releases";
+import {
+  groupByYear,
+  mergeReleaseNotes,
+  releaseCadence,
+  toTimeline,
+} from "@/lib/releases";
 import { buildMetadata } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { createClient } from "@/prismicio";
@@ -42,7 +47,7 @@ export default async function ChangelogPage() {
     getSettings(),
   ]);
 
-  const timeline = toTimeline(notes);
+  const timeline = toTimeline(mergeReleaseNotes(notes));
   const cadence = releaseCadence(timeline);
   const years = groupByYear(timeline);
 
