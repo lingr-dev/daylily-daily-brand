@@ -16,9 +16,9 @@ export const site = {
 
   /**
    * 站点根 URL，用于 OG 图、canonical、sitemap 的绝对地址。
-   * 静态导出没有运行时，这个值在构建期烘进产物，必须由 CI 按环境注入。
+   * 静态导出时写进产物。预发环境可显式传入自己的站点地址。
    */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://www.lingerer.cn",
 
   /** HTML lang 属性 */
   htmlLang: "zh-CN",
@@ -26,13 +26,6 @@ export const site = {
   /** Prismic 侧的主 locale ID，所有查询统一引用此常量 */
   prismicLocale: "zh-cn",
 
-  /**
-   * 导航栏「打开小程序」按钮的落点。
-   *
-   * 二维码不做弹窗（见 docs/landing-migration.md §0 决策 2），按钮改成滚到
-   * 首页底部的 CTA 区块。这个值必须与那个 cta_banner 的 anchor_id 对上 ——
-   * 编辑改了 anchor_id 而这里没改，按钮就滚不到地方（不会报错，只是没反应）。
-   * 字段的 placeholder 里写了提示，但这层耦合本身消不掉。
-   */
+  /** 导航栏「打开小程序」按钮指向首页的 MiniProgramAccess 区块。 */
   ctaAnchor: "/#cta",
 } as const;

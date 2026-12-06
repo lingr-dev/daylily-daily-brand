@@ -13,11 +13,11 @@ import type { ReleaseCadenceData } from "@/lib/releases";
  */
 export function ReleaseCadence({ cadence }: { cadence: ReleaseCadenceData }) {
   const tiles = [
-    cadence.latestVersion && { label: "最新版本", value: cadence.latestVersion },
-    { label: "最近更新", value: formatDate(cadence.latestReleasedAt) },
-    { label: "累计发布", value: `${cadence.total} 个版本` },
+    cadence.latestVersion && { label: "日志最近收录版本", value: cadence.latestVersion },
+    { label: "最近收录版本发布日期", value: formatDate(cadence.latestReleasedAt) },
+    { label: "日志收录", value: `${cadence.total} 个版本` },
     cadence.averageIntervalDays && {
-      label: "平均更新间隔",
+      label: "收录版本平均发布间隔",
       value: `约 ${cadence.averageIntervalDays} 天`,
     },
   ].filter((tile): tile is { label: string; value: string } =>

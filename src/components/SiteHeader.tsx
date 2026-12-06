@@ -25,11 +25,11 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-50 border-b border-hair bg-surface-base/85 backdrop-blur-md">
-      <Container>
-        <div className="flex h-16 items-center justify-between gap-6">
+      <Container className="max-sm:px-3">
+        <div className="flex h-16 items-center justify-between gap-2 sm:gap-6">
           <Link
             href="/"
-            className="flex items-center gap-3 text-content-primary transition-colors hover:text-brand-deep"
+            className="flex shrink-0 items-center gap-2 whitespace-nowrap text-content-primary transition-colors hover:text-brand-deep sm:gap-3"
           >
             {/*
               Logo 与小程序码一样用 public/ 里的本地副本，不走 Prismic 媒体库
@@ -52,7 +52,7 @@ export function SiteHeader({
             </span>
           </Link>
 
-          <div className="flex items-center gap-4 md:gap-8">
+          <div className="flex items-center gap-1 sm:gap-4 md:gap-8">
             {nav.length > 0 && (
               <nav aria-label="主导航" className="hidden md:block">
                 <ul className="flex items-center gap-8">
@@ -73,7 +73,7 @@ export function SiteHeader({
               这个按钮滚到首页底部的 CTA 区块，落点由 site.ctaAnchor 定。
             */}
             {ctaLabel && (
-              <Link href={site.ctaAnchor} className={buttonClass("primary")}>
+              <Link href={site.ctaAnchor} className={buttonClass("primary", "whitespace-nowrap max-sm:px-3")}>
                 {ctaLabel}
               </Link>
             )}
@@ -81,7 +81,7 @@ export function SiteHeader({
             {nav.length > 0 && (
               <details className="relative md:hidden">
                 <summary
-                  className="flex cursor-pointer list-none items-center gap-2 rounded-md px-2 py-1.5 text-sm text-content-secondary transition-colors hover:text-content-primary [&::-webkit-details-marker]:hidden"
+                  className="flex cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-sm text-content-secondary transition-colors hover:text-content-primary [&::-webkit-details-marker]:hidden"
                   aria-label="打开菜单"
                 >
                   <span className="grid gap-1" aria-hidden="true">

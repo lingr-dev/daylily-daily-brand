@@ -68,6 +68,28 @@ pnpm classes:check  # 拿真实编译产物核对每个 className（需先跑 bu
 
 ## 工作流程
 
+首页的首屏、能力介绍、元信息标题和描述随代码维护。Prismic 的 `Homepage` 继续提供首页分享图，
+`Settings` 继续提供导航和页脚。用药场景指南 `/features/medication/` 是代码维护的静态路由，
+由首页内链和网站地图引出。两页都复用本地小程序码，并给出微信内搜索方式。
+
+### 首页产品演示
+
+`public/assets/product-v100/` 内的截图来自独立 UIUX 仓库
+`c1ffcf6880ea811382ce8728c4fa68d3c8fdc9ef`。沿用 Marketing 的
+`campaigns/LIN-87/demo/capture.mjs` 录制流程，在 Chrome 的 375 CSS 像素手机壳以 2× 输出。
+从 O-14 个人合成场景出发，经原型表单保存独立记录和基础安排，再确认一次并修改安排。
+静态站分发压缩后的 WebP，保留图内「界面示意 · 合成演示数据」。网站也用可抓取的正文说明同样的产品语义。
+
+| 文件 | v100 页面 | 截取位置 |
+| --- | --- | --- |
+| `journal-content.webp` | 102 手帐内容 | 建好安排后从日常回到内容，取到「查看全部记录」 |
+| `plan-history.webp` | 125 安排改动经过 | 保存时间改动后从 120 进入，取到改动列表结尾 |
+| `record-detail.webp` | 122 这条记录 | 从 124 确认后进入，取到历史说明区之前 |
+
+官网从 UIUX 生成共享令牌。在安排与记录区沿用 v100 的浅杏、柔青语义，
+具体取值对应 `design/layouts/regions.css` 与 `design/styles/cards.css`。
+页面布局、网站导航和 CTA 仍由 Brand 维护。v100 的小程序壳、交互和图形组件由截图原样呈现。
+
 **先记住一件事：这是纯静态站。** 内容存在 Prismic，但页面是**构建期**烘出来的
 ——在 Prismic 后台点「发布」，线上不会自己变。任何内容改动都要重新构建并部署。
 
@@ -79,7 +101,8 @@ pnpm classes:check  # 拿真实编译产物核对每个 className（需先跑 bu
 
 | 你要做的事 | 动代码吗 | 在哪做 |
 | --- | --- | --- |
-| 改文案、换图、调导航、改备案号 | 否 | Prismic 后台 |
+| 改首页或用药指南正文 | 是 | `src/app/page.tsx` / `src/app/features/medication/page.tsx` |
+| 改 CMS 页文案、换图、调导航、改备案号 | 否 | Prismic 后台 |
 | 新增一个内容页（`/pricing`、`/faq`…） | 否 | Prismic 后台 |
 | 新增一种版块（slice） | 是 | 本仓库 + CLI |
 | 新增一种页面类型 | 是 | 本仓库 + CLI，**三处同步** |
@@ -87,7 +110,7 @@ pnpm classes:check  # 拿真实编译产物核对每个 className（需先跑 bu
 
 ### A. 改内容（不动代码）
 
-1. Prismic 后台改 `Homepage` / `Page` / `Settings`，点发布
+1. Prismic 后台改 `Homepage` 分享图、`Page` 或 `Settings`，点发布
 2. 回到本仓库跑 `pnpm build`
 3. 把 `out/` 同步到服务器
 
@@ -104,7 +127,7 @@ pnpm classes:check  # 拿真实编译产物核对每个 className（需先跑 bu
 5. 要进导航：`Settings` → 主导航 / 页脚导航 加一条，链接填 `/pricing`
 6. 重新构建部署
 
-UID 取值要避开已被静态路由占用的名字：**`news`**、**`changelog`**、**`beliefs`**、
+UID 取值要避开静态路由使用的名字：**`features`**、**`news`**、**`changelog`**、**`beliefs`**、
 **`slice-simulator`**。撞上了产物路径会冲突。
 
 ### C. 新增一种版块（slice）—— 要动代码
@@ -136,17 +159,17 @@ npx prismic gen types && npx prismic gen slice-index
 
 ### E. 改设计令牌
 
-颜色、字号、圆角、阴影的真相在 `uiux/prototypes/daylily-daily/themes/tokens.css`。
-**不要在本仓库改**：
+颜色、字号、圆角和阴影由独立 UIUX 仓库的 `prototypes/daylily-daily/themes/tokens.css` 维护。
+从 Brand 仓运行以下命令，默认读取平级检出 `../daylily-daily-uiux`。
 
 ```sh
-# 1. 在 uiux 仓库改 tokens.css
-# 2. 回到本仓库同步 submodule
-git submodule update --remote uiux     # 只一级，禁止 --recursive
-pnpm tokens:sync                       # 重新生成 src/app/tokens.generated.css
+rtk pnpm tokens:sync
+rtk pnpm tokens:check
 ```
 
-`pnpm tokens:check` 会在两边不一致时失败 —— 这是防止两个仓库再次各活各的机制。
+UIUX 位于其他路径时可设置 `DAYLILY_UIUX_DIR`。同步和校验需要可读的源文件，
+常规构建直接使用提交的 `src/app/tokens.generated.css`。需要在 CI 对照指定版本时，
+先单独检出相应版本的 UIUX，再给校验步骤配置这个路径。
 
 ### 现有的 11 种 slice
 
@@ -250,11 +273,11 @@ Prismic 图片托管在 imgix（海外域名）。内容虽然在构建期已烘
 
 | 变量 | 说明 |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | 站点根 URL。构建期烘进 OG 图 / canonical / sitemap，每个环境都要传对 |
+| `NEXT_PUBLIC_SITE_URL` | 站点根 URL，默认 `https://www.lingerer.cn`。构建期写入 OG、canonical 和 sitemap。预发可覆盖 |
 | `PRISMIC_ACCESS_TOKEN` | 仓库 API 设为 private 时必需；预发构建查询非 master ref 也必需 |
 | `PRISMIC_RELEASE_LABEL` | **仅预发构建**：要构建的 Release 名称 |
 
-托管在自建 Nginx，配置示例见 [`deploy/nginx.conf.example`](deploy/nginx.conf.example)，
+托管在自建 Nginx，版本目录切换的配置示例见 [`deploy/nginx.conf.example`](deploy/nginx.conf.example)，
 其中已处理好这几件容易漏的事：
 
 - **`try_files` 与 `trailingSlash: true` 配对** —— 产物是 `about/index.html`，
@@ -262,11 +285,9 @@ Prismic 图片托管在 imgix（海外域名）。内容虽然在构建期已烘
 - **缓存分层** —— HTML 必须 `no-cache` 回源校验，否则发布后用户看到旧页面；
   `/_next/static/` 可 immutable；`/_img/` 给 30 天。
   `next.config` 的 `headers` 在静态导出下无效，这套策略只能在 Nginx 侧配。
-- **404 指向 `out/404.html`**（Next 静态导出会生成它）。
-- **只压文本类**，webp/jpg 再压是纯 CPU 浪费。
+- **404 指向当前版本的 `404.html`**（Next 静态导出会生成它）。
 
-部署本身就是把 `out/` 同步过去（`rsync -av --delete out/ user@host:/var/www/brand/out/`），
-不需要 Node 运行时。
+生产更新按 [部署指南](deploy/README.md) 构建并发布到独立版本目录，通过 `current` 切换和回滚。
 
 另外，域名需要 **ICP 备案** 才能在国内 CDN 正常服务，周期以周计，建议尽早并行推进。
 
@@ -329,33 +350,6 @@ npx prismic webhook create <预发 CI 触发地址> \
 
 CI 侧务必做**防抖**：一次批量发布会连发多个 webhook，不加并发组会打出十几个构建。
 
-## 工作仓库 submodule（只拉一级）
-
-`req-specs/` 与 `uiux/` 是独立工作仓库，以 **git submodule** 挂在本仓根目录。
-`uiux` 自己还声明了嵌套的 `req-specs/`；本仓只消费顶层这两个挂载点，**不初始化嵌套子模块**。
-
-新环境克隆后补全一级 submodule（不要加 `--recursive`）：
-
-```sh
-git submodule sync
-git submodule update --init
-```
-
-日常同步到各自 `origin/main` 最新提交时，同样不要递归：
-
-```sh
-git submodule foreach '
-  set -e
-  git fetch origin --prune
-  git checkout main
-  git pull --ff-only origin main
-'
-```
-
-`git submodule status` 里：一级 `req-specs` / `uiux` 应已检出；`uiux/req-specs` 前缀为 `-`（未初始化）是预期状态。若嵌套被误拉下来，在 `uiux/` 内执行 `git submodule deinit -f req-specs`。
-
-`.gitmodules` 已为两个一级模块写了 `fetchRecurseSubmodules = false`，避免 `clone --recurse-submodules` 越界拉嵌套。
-
 ## 目录结构
 
 ```
@@ -363,8 +357,6 @@ docs/tech-research.md          技术路线调研与决策依据
 prismic.config.json            Prismic 仓库名与路由解析规则
 customtypes/                   页面类型模型（CLI 管理，勿手改）
 prismicio-types.d.ts           由模型生成的 TS 类型（勿手改）
-req-specs/                     需求规格工作仓库（git submodule，只读）
-uiux/                          UI/UX 工作仓库（git submodule，只读；嵌套 req-specs 不检出）
 scripts/
   bootstrap-content-model.sh   现有模型的建模过程记录
   localize-images.mts          构建期图片本地化

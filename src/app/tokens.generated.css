@@ -1,12 +1,9 @@
 /* 由 scripts/sync-tokens.mts 生成，请勿手改。
  *
- * 真相来源：uiux/prototypes/daylily-daily/themes/tokens.css
- * 具体是哪个上游 commit，看父仓库的 submodule 指针 —— 那才是权威记录。
- * 这里**不**抄一份：抄了的话每次 bump submodule 都会让 tokens:check 报漂移，
- * 哪怕一个令牌都没动。会误报的检查没人会看。
+ * 真相来源：独立 daylily-daily-uiux 仓库的 prototypes/daylily-daily/themes/tokens.css。
  *
  * 改颜色请改上游，然后跑 `pnpm tokens:sync`。
- * `pnpm tokens:check` 会在 CI 里把漂移变成构建失败。
+ * `pnpm tokens:check` 对照当前选定的 UIUX 检出。
  *
  * 命名沿用 uiux 的通道名（content-primary / surface-base / sand …）而不是
  * tokens.css 的语义名（ink / paper / hair）—— 通道名才是两边 markup 里实际
@@ -57,6 +54,12 @@
   /* ── 橙色系文字档 ──
      官网主色是 peach 不是萱草橙，但橙色系文字仍只有这一个合规值 */
   --color-brand-deep: #9A3412;                                     /* 萱草橙墨 · 纸面 6.83:1，橙色系文字唯一合规值 */
+
+  /* ── v100 安排与记录 ──
+     与 design/layouts/regions.css、design/styles/cards.css 共用底色和记录用墨。 */
+  --color-brand-wash: #FFEDD5;                                     /* 桃雾 · 图标底、选中软填充 */
+  --color-tile-plans-from: #DEEDEB;                                /* 柔青染 · 我的小记 —— 与 --brand-secondary 同源 */
+  --color-tile-plans-ink: #2A514C;                                 /* 5.72:1 */
 
   /* ── 微信绿 ──
      外部品牌常量，不随皮肤变。用于「打开小程序」这一具体 affordance */

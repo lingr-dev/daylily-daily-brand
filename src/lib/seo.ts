@@ -3,11 +3,11 @@ import { isFilled, type ImageField, type KeyTextField } from "@prismicio/client"
 import { imageKey, ogImagePath } from "@/lib/prismic-image";
 import { site } from "@/lib/site";
 
-/** 所有 page 类型的 SEO & Metadata 标签页都是这三个字段。 */
+/** CMS 页面和代码页面共用以下元信息字段。 */
 type SeoFields = {
   meta_title: KeyTextField;
   meta_description: KeyTextField;
-  meta_image: ImageField<never>;
+  meta_image?: ImageField<never>;
 };
 
 type BuildMetadataInput = {
@@ -32,7 +32,7 @@ export function buildMetadata({
   const title = data.meta_title || fallbackTitle || undefined;
   const description = data.meta_description || site.description;
 
-  const images = isFilled.image(data.meta_image)
+  const images = data.meta_image && isFilled.image(data.meta_image)
     ? [
         {
           url: ogImagePath(imageKey(data.meta_image.url)),
