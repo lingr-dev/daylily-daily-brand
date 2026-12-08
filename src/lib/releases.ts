@@ -1,6 +1,6 @@
 import type * as prismic from "@prismicio/client";
 import type { Content } from "@prismicio/client";
-import localReleases from "../../content/releases/releases.json";
+import localReleases from "../../content/releases/releases.json" with { type: "json" };
 
 /**
  * 更新日志的派生逻辑。
@@ -56,20 +56,43 @@ function toLocalReleaseDocument(
 }
 
 /**
- * 合并 Prismic 与本地仓库收录的发布记录。
- *
- * 同 uid 以 Prismic 远端为准：本地稿件在推送 Prismic 之前即可随静态构建上线，
- * 经 scripts/publish-releases.mts 写入 Prismic 后自动由远端接管，不产生重复条目。
+ * 收录范围、版本、日期、标题由已核对的本地清单决定。Prismic 可维护同版正文，
+ * 旧标题、占位稿和未收录版本不覆盖清单。站点构建无需检出微信仓库。
  */
 export function mergeReleaseNotes(
-  prismicNotes: readonly Content.ReleaseNoteDocument[],
+  prismicNotes: readonly Content.ReleaseNoteDocument[] = [],
+  catalog: readonly LocalReleaseRecord[] = localReleases as LocalReleaseRecord[],
 ): Content.ReleaseNoteDocument[] {
-  const remoteUids = new Set(prismicNotes.map((note) => note.uid));
-  const localExtras = (localReleases as LocalReleaseRecord[])
-    .filter((item) => !remoteUids.has(item.uid))
-    .map(toLocalReleaseDocument);
+  const remote = new Map(prismicNotes.map((note) => [note.uid, note]));
+  const versions = new Set<string>();
+  const uids = new Set<string>();
 
-  return [...prismicNotes, ...localExtras];
+  return catalog.map((item) => {
+    const { uid, version, released_at: date, title } = item;
+    const key = version.replace(/^(v\d{4}\.\d{2}\.\d{2})\.\d+$/, "$1");
+    if (
+      !/^v(?:\d{4}\.\d{2}\.\d{2}(?:\.\d+)?|0\.1\.[02])$/.test(version) ||
+      !/^[a-z0-9-]+$/.test(uid) || uid === "next" || !title.trim() || /[\r\n]/.test(title) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parseDay(date)) ||
+      new Date(parseDay(date)).toISOString().slice(0, 10) !== date ||
+      uids.has(uid) || versions.has(key)
+    ) {
+      throw new Error(`更新日志版本无效或重复，请核对 ${uid} / ${version} / ${date}`);
+    }
+    uids.add(uid);
+    versions.add(key);
+
+    const note = remote.get(uid);
+    if (
+      note &&
+      note.data.version === version &&
+      note.data.released_at === date &&
+      note.data.title === title
+    ) {
+      return note;
+    }
+    return toLocalReleaseDocument(item);
+  });
 }
 
 /** 时间轴上的一条发布。`releasedAt` 已确认非空，由 toTimeline() 保证。 */
@@ -111,7 +134,6 @@ const DAY_MS = 86_400_000;
  *
  * 排序刻意放在这里而不是查询的 `orderings` 里（news 列表页是后者）：
  * 这里本来就要按日期过滤，顺序和过滤同出一处才不会将来各改一半。
- * `getAllByType` 会取回全部文档，本地排序与 Prismic 侧排序结果等价。
  *
  * 没填发布日期的条目放不进时间轴，也算不进节奏，直接过滤掉 ——
  * 与 Faq 过滤掉没写问题的条目是同一个口径（见 src/slices/Faq/index.tsx）。

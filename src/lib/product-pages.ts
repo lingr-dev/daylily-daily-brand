@@ -7,6 +7,7 @@ export const homeCopy = {
 export const medicationGuide = {
   path: "/features/medication/",
   title: "用药计划与服药记录",
+  seoTitle: "服药记录表（可打印）与用药记录指南",
   description:
-    "在萱草日签整理已有规律计划、使用随手记留下实际服药记录，了解计划改动后如何回看旧记录，以及怎样用照护手帐与交换手帐和家人亲友协作。",
+    "直接查看并打印 A4 服药记录空表，分开记下计划时间和实际服用时间。查看填写示例，了解如何帮家人留记录、在萱草日签回看旧记录。",
 };

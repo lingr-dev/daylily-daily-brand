@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import { syncLlms } from "./scripts/sync-llms.mts";
+
+// 直接运行 next build 和通过 pnpm 构建时都在复制 public/ 之前同步。
+syncLlms();
 
 const nextConfig: NextConfig = {
   /**
