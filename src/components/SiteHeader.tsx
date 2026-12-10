@@ -3,7 +3,7 @@ import { PrismicNextLink } from "@prismicio/next";
 import { asLink, type Content } from "@prismicio/client";
 import { buttonClass } from "@/components/Button";
 import { Container } from "@/components/Container";
-import { careHandoverTool } from "@/lib/product-pages";
+import { careHandoverTool, medicationTimelineTool } from "@/lib/product-pages";
 import { filledLinks } from "@/lib/settings";
 import { site } from "@/lib/site";
 
@@ -24,7 +24,10 @@ export function SiteHeader({
   const hasCareHandover = nav.some((item) =>
     asLink(item)?.replace(/\/+$/, "").endsWith("/tools/care-handover"),
   );
-  const showNav = nav.length > 0 || !hasCareHandover;
+  const hasMedicationTimeline = nav.some((item) =>
+    asLink(item)?.replace(/\/+$/, "").endsWith("/tools/medication-timeline"),
+  );
+  const showNav = nav.length > 0 || !hasCareHandover || !hasMedicationTimeline;
   const siteName = settings.data.site_name || site.name;
   const ctaLabel = settings.data.miniprogram_cta_label;
 
@@ -79,6 +82,16 @@ export function SiteHeader({
                       </Link>
                     </li>
                   )}
+                  {!hasMedicationTimeline && (
+                    <li>
+                      <Link
+                        href={medicationTimelineTool.path}
+                        className="text-body-sm text-content-secondary transition-colors hover:text-content-primary"
+                      >
+                        {medicationTimelineTool.navLabel}
+                      </Link>
+                    </li>
+                  )}
                 </ul>
               </nav>
             )}
@@ -126,6 +139,16 @@ export function SiteHeader({
                           className="block rounded-md px-3 py-2 text-sm text-content-secondary transition-colors hover:bg-surface-container hover:text-content-primary"
                         >
                           {careHandoverTool.navLabel}
+                        </Link>
+                      </li>
+                    )}
+                    {!hasMedicationTimeline && (
+                      <li>
+                        <Link
+                          href={medicationTimelineTool.path}
+                          className="block rounded-md px-3 py-2 text-sm text-content-secondary transition-colors hover:bg-surface-container hover:text-content-primary"
+                        >
+                          {medicationTimelineTool.navLabel}
                         </Link>
                       </li>
                     )}

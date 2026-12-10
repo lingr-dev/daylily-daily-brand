@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Script from "next/script";
+import { BaiduAnalytics } from "@/components/BaiduAnalytics";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getSettings } from "@/lib/settings";
@@ -61,11 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <script>，不依赖任何请求期能力。
         */}
         {settings.data.baidu_analytics_id && (
-          <Script
-            id="baidu-analytics"
-            strategy="afterInteractive"
-            src={`https://hm.baidu.com/hm.js?${settings.data.baidu_analytics_id}`}
-          />
+          <BaiduAnalytics siteId={settings.data.baidu_analytics_id} />
         )}
 
         <SiteHeader settings={settings} />

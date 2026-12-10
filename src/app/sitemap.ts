@@ -1,5 +1,10 @@
 import type { MetadataRoute } from "next";
-import { careHandoverTool, medicationGuide, visitChecklist } from "@/lib/product-pages";
+import {
+  careHandoverTool,
+  medicationGuide,
+  medicationTimelineTool,
+  visitChecklist,
+} from "@/lib/product-pages";
 import { mergeReleaseNotes } from "@/lib/releases";
 import { site } from "@/lib/site";
 import { createClient, isReleaseBuild } from "@/prismicio";
@@ -51,6 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absolute(medicationGuide.path) },
     { url: absolute(careHandoverTool.path) },
     { url: absolute(visitChecklist.path) },
+    { url: absolute(medicationTimelineTool.path) },
     { url: absolute("/news/"), changeFrequency: "weekly", priority: 0.8 },
     { url: absolute("/beliefs/"), changeFrequency: "weekly", priority: 0.8 },
     {

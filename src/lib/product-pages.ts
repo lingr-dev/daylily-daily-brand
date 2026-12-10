@@ -28,3 +28,12 @@ export const visitChecklist = {
   description:
     "复诊前逐项核对已有用药历史、已知调整日期、已备资料和想问医生的问题。无需登录，支持网页勾选、重置和 A4 打印，纸面留出手写位置。",
 };
+
+export const medicationTimelineTool = {
+  path: "/tools/medication-timeline/",
+  navLabel: "用药时间轴",
+  title: "用药安排时间轴",
+  seoTitle: "用药安排时间轴（浏览器本地整理与 A4 打印）",
+  description:
+    "在浏览器本地把已有的不同阶段用药安排按起止日期排成可查看、可打印的时间轴。支持添加、编辑、删除与一键清空，重叠阶段按原输入并列保留，不上传、不留存输入内容。",
+};
