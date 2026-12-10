@@ -1,0 +1,246 @@
+.metaGrid {
+  display: grid;
+  gap: 0.5rem;
+  border: 1px solid var(--color-hair);
+  border-radius: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  background-color: var(--color-surface-base);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.5rem;
+}
+
+.metaField {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.sectionHeading {
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.sectionHeadingTitle {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.sectionHeadingHint {
+  font-size: 0.8125rem;
+  color: var(--color-content-secondary);
+}
+
+.sheetTable {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.sheetTable th,
+.sheetTable td {
+  border: 1px solid var(--color-hair);
+}
+
+.sheetTable th {
+  padding: 0.45rem 0.25rem;
+  background-color: var(--color-surface-base);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.sheetTable td {
+  height: 2rem;
+  padding: 0.25rem;
+  vertical-align: middle;
+}
+
+.factsTable th:nth-child(1) {
+  width: 17%;
+}
+
+.factsTable th:nth-child(2) {
+  width: 44%;
+}
+
+.factsTable th:nth-child(3) {
+  width: 17%;
+}
+
+.factsTable th:nth-child(4) {
+  width: 22%;
+}
+
+.pendingTable th:nth-child(1) {
+  width: 44%;
+}
+
+.pendingTable th:nth-child(2) {
+  width: 20%;
+}
+
+.pendingTable th:nth-child(3) {
+  width: 22%;
+}
+
+.pendingTable th:nth-child(4) {
+  width: 14%;
+  text-align: center;
+}
+
+.checkCell {
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--color-content-secondary);
+}
+
+.noteBox {
+  margin-top: 1rem;
+  border: 1px solid var(--color-hair);
+  padding: 0.5rem 0.75rem;
+  min-height: 3rem;
+  font-size: 0.8125rem;
+  color: var(--color-content-secondary);
+}
+
+.signOff {
+  margin-top: 0.875rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  font-size: 0.875rem;
+}
+
+@media print {
+  @page care-handover {
+    size: A4 portrait;
+    margin: 12mm 13mm;
+  }
+
+  :global(body):has(.sheet) {
+    display: block;
+    min-height: 0;
+    color: CanvasText;
+    background: Canvas;
+  }
+
+  :global(body):has(.sheet) > :not(:global(main)),
+  :global(main):has(> .sheet) > :not(.sheet) {
+    display: none;
+  }
+
+  .sheet {
+    page: care-handover;
+    color: CanvasText;
+    border: 0;
+    background: Canvas;
+  }
+
+  .metaGrid {
+    gap: 2mm;
+    border-color: currentColor;
+    border-radius: 0;
+    padding: 2.5mm 3mm;
+    background: transparent;
+    font-size: 9.5pt;
+    line-height: 1.4;
+  }
+
+  .metaRow {
+    gap: 1.5mm 6mm;
+  }
+
+  .sectionHeading {
+    margin-top: 4mm;
+    margin-bottom: 1.8mm;
+  }
+
+  .sectionHeadingTitle {
+    font-size: 10.5pt;
+  }
+
+  .sectionHeadingHint {
+    font-size: 8.5pt;
+    color: currentColor;
+  }
+
+  .sheetTable th,
+  .sheetTable td {
+    border-color: currentColor;
+  }
+
+  .sheetTable th {
+    padding: 1.8mm 2mm;
+    background: transparent;
+    font-size: 9pt;
+  }
+
+  .sheetTable td {
+    height: 11.5mm;
+    padding: 1.2mm 2mm;
+  }
+
+  .factsTable th:nth-child(1) {
+    width: 14%;
+  }
+
+  .factsTable th:nth-child(2) {
+    width: 48%;
+  }
+
+  .factsTable th:nth-child(3) {
+    width: 14%;
+  }
+
+  .factsTable th:nth-child(4) {
+    width: 24%;
+  }
+
+  .pendingTable th:nth-child(1) {
+    width: 46%;
+  }
+
+  .pendingTable th:nth-child(2) {
+    width: 18%;
+  }
+
+  .pendingTable th:nth-child(3) {
+    width: 22%;
+  }
+
+  .pendingTable th:nth-child(4) {
+    width: 14%;
+  }
+
+  .checkCell {
+    color: currentColor;
+    font-size: 10pt;
+  }
+
+  .noteBox {
+    margin-top: 3.5mm;
+    border-color: currentColor;
+    padding: 2mm 3mm;
+    min-height: 12mm;
+    font-size: 8.5pt;
+    color: currentColor;
+  }
+
+  .signOff {
+    margin-top: 3.5mm;
+    gap: 2mm 8mm;
+    font-size: 9.5pt;
+  }
+}
