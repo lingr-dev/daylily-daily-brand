@@ -20,3 +20,11 @@ export const careHandoverTool = {
   description:
     "免登录直接打印一页 A4 空白家庭照护交接表，离线手写交接时段、已发生的事实及时间、待确认事项与下一位跟进人。附晚班家属接班虚构示例与萱草日签小程序入口。",
 };
+
+export const visitChecklist = {
+  path: "/tools/visit-checklist/",
+  title: "复诊准备清单",
+  seoTitle: "复诊准备清单（可勾选、可打印）",
+  description:
+    "复诊前逐项核对已有用药历史、已知调整日期、已备资料和想问医生的问题。无需登录，支持网页勾选、重置和 A4 打印，纸面留出手写位置。",
+};

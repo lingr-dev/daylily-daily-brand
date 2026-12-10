@@ -5,7 +5,7 @@ import { Container } from "@/components/Container";
 import { Icon } from "@/components/Icon";
 import { MiniProgramAccess } from "@/components/MiniProgramAccess";
 import { jsonLdScript, softwareApplicationJsonLd } from "@/lib/jsonld";
-import { homeCopy, medicationGuide } from "@/lib/product-pages";
+import { homeCopy, medicationGuide, visitChecklist } from "@/lib/product-pages";
 import { buildMetadata } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { createClient } from "@/prismicio";
@@ -172,6 +172,9 @@ export default async function HomePage() {
           <div className="mt-7 flex flex-wrap gap-6">
             <Link href={medicationGuide.path} className="inline-block font-medium text-brand-deep underline underline-offset-4">
               看看怎么整理用药计划和服药记录
+            </Link>
+            <Link href={visitChecklist.path} className="inline-block font-medium text-brand-deep underline underline-offset-4">
+              复诊准备清单（可勾选、可打印）
             </Link>
             <Link href="/changelog/" className="inline-block font-medium text-brand-deep underline underline-offset-4">
               查看近期更新日志
