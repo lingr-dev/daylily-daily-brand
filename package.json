@@ -11,6 +11,8 @@
     "tokens:sync": "node scripts/sync-tokens.mts",
     "tokens:check": "node scripts/sync-tokens.mts --check",
     "classes:check": "node scripts/check-classes.mts",
+    "seo:check": "node scripts/check-seo.mts",
+    "seo:test": "node --test scripts/check-seo.test.mts",
     "build": "pnpm run images && next build",
     "build:next": "next build",
     "preview": "npx --yes serve@latest out -l 4000",

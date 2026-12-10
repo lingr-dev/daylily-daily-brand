@@ -1,0 +1,196 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import {
+  checkStaticSeo,
+  DEFAULT_SITE_URL,
+  findForbiddenSitemapMatches,
+  parseCliArgs,
+} from "./check-seo.mts";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const SCRIPT = join(ROOT, "scripts/check-seo.mts");
+const FIXTURES = join(ROOT, "tests/seo-fixtures");
+
+function runCli(args: string[], envOverrides: Record<string, string | undefined> = {}) {
+  const env: NodeJS.ProcessEnv = { ...process.env };
+  delete env.PRISMIC_RELEASE_LABEL;
+  delete env.PRISMIC_RELEASE_ID;
+  delete env.NEXT_PUBLIC_SITE_URL;
+  for (const [key, value] of Object.entries(envOverrides)) {
+    if (value === undefined) delete env[key];
+    else env[key] = value;
+  }
+
+  return spawnSync(process.execPath, [SCRIPT, ...args], {
+    cwd: ROOT,
+    env,
+    encoding: "utf8",
+  });
+}
+
+function withClonedFixture(fixtureName: string, fn: (dir: string) => void) {
+  const tempDir = mkdtempSync(join(tmpdir(), "daylily-seo-test-"));
+  try {
+    cpSync(join(FIXTURES, fixtureName), tempDir, { recursive: true });
+    fn(tempDir);
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
+test("生产样本：正常通过（CLI 退出码 0，校验两页元数据、JSON-LD、内链、robots 与 sitemap）", () => {
+  const run = runCli(["--dir", "tests/seo-fixtures/prod-valid"]);
+  assert.equal(run.status, 0, run.stderr);
+  assert.match(run.stdout, /静态 SEO 回归检查 \[mode=production\]/);
+  assert.match(run.stdout, /✓ \/ \(index\.html\)/);
+  assert.match(run.stdout, /✓ \/features\/medication\/ \(features\/medication\/index\.html\)/);
+  assert.match(run.stdout, /json-ld: 1 个有效块 \(SoftwareApplication\)/);
+  assert.match(run.stdout, /✓ 内链: \/ -> \/features\/medication\//);
+  assert.match(run.stdout, /✓ robots\.txt:/);
+  assert.match(run.stdout, /✓ sitemap\.xml:/);
+  assert.match(run.stdout, /✓ 全部通过（0 项失败）/);
+});
+
+test("预发样本：支持 --mode staging 与 PRISMIC_RELEASE_LABEL 推断，按导出文件验证整站禁抓与空 sitemap", () => {
+  const byFlag = runCli(["--dir", "tests/seo-fixtures/staging-valid", "--mode", "staging"]);
+  assert.equal(byFlag.status, 0, byFlag.stderr);
+  assert.match(byFlag.stdout, /静态 SEO 回归检查 \[mode=staging\]/);
+  assert.match(byFlag.stdout, /✓ robots\.txt: User-Agent: \* 整站 Disallow: \//);
+  assert.match(byFlag.stdout, /✓ sitemap\.xml: 空 urlset（0 条 URL，符合预发构建约定）/);
+
+  const byEnv = runCli(["--dir", "tests/seo-fixtures/staging-valid"], {
+    PRISMIC_RELEASE_LABEL: "preview-release",
+  });
+  assert.equal(byEnv.status, 0, byEnv.stderr);
+  assert.match(byEnv.stdout, /静态 SEO 回归检查 \[mode=staging\]/);
+});
+
+test("失败诊断：canonical 指错时非零退出，明确指出出错页面、预期值与实际值", () => {
+  const run = runCli(["--dir", "tests/seo-fixtures/prod-wrong-canonical"]);
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /\[canonical\] \/features\/medication\/ \(features\/medication\/index\.html\)/);
+  assert.match(run.stderr, /预期: https:\/\/www\.lingerer\.cn\/features\/medication\//);
+  assert.match(run.stderr, /实际: https:\/\/www\.lingerer\.cn\//);
+});
+
+test("失败诊断：私人 URL 或登录页被误列入 sitemap 时非零退出，明确指出出错 URL、预期与实际值", () => {
+  const run = runCli(["--dir", "tests/seo-fixtures/prod-private-sitemap"]);
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /\[sitemap-private-url\] sitemap\.xml -> https:\/\/www\.lingerer\.cn\/login\//);
+  assert.match(run.stderr, /\[sitemap-private-url\] sitemap\.xml -> https:\/\/www\.lingerer\.cn\/app\/workspace\//);
+  assert.match(run.stderr, /预期: 仅包含公开可收录页面，排除登录页与私人工作区/);
+  assert.match(run.stderr, /实际: https:\/\/www\.lingerer\.cn\/app\/workspace\//);
+});
+
+test("判断以导出文件为准：生产产物按 staging 检查失败，预发产物按 production 检查失败", () => {
+  const prodAsStaging = checkStaticSeo({
+    dir: join(FIXTURES, "prod-valid"),
+    mode: "staging",
+    siteUrl: DEFAULT_SITE_URL,
+  });
+  assert.equal(prodAsStaging.ok, false);
+  const prodAsStagingRules = new Set(prodAsStaging.failures.map((f) => f.rule));
+  assert.ok(prodAsStagingRules.has("robots-staging"));
+  assert.ok(prodAsStagingRules.has("sitemap-staging-nonempty"));
+  assert.ok(prodAsStagingRules.has("staging-meta-robots"));
+
+  const stagingAsProd = checkStaticSeo({
+    dir: join(FIXTURES, "staging-valid"),
+    mode: "production",
+    siteUrl: DEFAULT_SITE_URL,
+  });
+  assert.equal(stagingAsProd.ok, false);
+  const stagingAsProdRules = new Set(stagingAsProd.failures.map((f) => f.rule));
+  assert.ok(stagingAsProdRules.has("robots-prod"));
+  assert.ok(stagingAsProdRules.has("sitemap-missing-url"));
+  assert.ok(stagingAsProdRules.has("meta-robots"));
+});
+
+test("HTML 异常检测：无效 JSON-LD、缺失标题/H1、OG URL 不匹配与首页内链缺失均报错", () => {
+  withClonedFixture("prod-valid", (dir) => {
+    const homeFile = join(dir, "index.html");
+    const brokenHome = readFileSync(homeFile, "utf8")
+      .replace(/<title>[^<]*<\/title>/, "")
+      .replace(
+        '<meta property="og:url" content="https://www.lingerer.cn/" />',
+        '<meta property="og:url" content="https://www.lingerer.cn/wrong/" />',
+      )
+      .replace(
+        /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+        '<script type="application/ld+json">{not-valid-json</script>',
+      )
+      .replace('<a href="/features/medication/">了解用药计划与服药记录</a>', "");
+    writeFileSync(homeFile, brokenHome, "utf8");
+
+    const result = checkStaticSeo({ dir, mode: "production", siteUrl: DEFAULT_SITE_URL });
+    assert.equal(result.ok, false);
+    const rules = new Set(result.failures.map((f) => f.rule));
+    assert.ok(rules.has("title"));
+    assert.ok(rules.has("og-url"));
+    assert.ok(rules.has("json-ld"));
+    assert.ok(rules.has("internal-link"));
+  });
+});
+
+test("内链指向不存在的导出文件时报错", () => {
+  withClonedFixture("prod-valid", (dir) => {
+    rmSync(join(dir, "features/medication/index.html"));
+    const result = checkStaticSeo({ dir, mode: "production", siteUrl: DEFAULT_SITE_URL });
+    assert.equal(result.ok, false);
+    const rules = new Set(result.failures.map((f) => f.rule));
+    assert.ok(rules.has("html-missing"));
+    assert.ok(rules.has("internal-link-target"));
+  });
+});
+
+test("私人路径规则不会误伤现有公开页面，且准确拦截登录与工作区路径", () => {
+  const allowedPublicUrls = [
+    "https://www.lingerer.cn/",
+    "https://www.lingerer.cn/features/medication/",
+    "https://www.lingerer.cn/tools/care-handover/",
+    "https://www.lingerer.cn/tools/visit-checklist/",
+    "https://www.lingerer.cn/tools/medication-timeline/",
+    "https://www.lingerer.cn/beliefs/plans-and-records/",
+    "https://www.lingerer.cn/privacy/",
+    "https://www.lingerer.cn/terms/",
+  ];
+  for (const url of allowedPublicUrls) {
+    assert.deepEqual(findForbiddenSitemapMatches(url), [], `不应误伤公开 URL: ${url}`);
+  }
+
+  const forbiddenUrls = [
+    "https://www.lingerer.cn/login/",
+    "https://www.lingerer.cn/auth/callback/",
+    "https://www.lingerer.cn/app/",
+    "https://www.lingerer.cn/app/journals/",
+    "https://www.lingerer.cn/workspace/",
+    "https://www.lingerer.cn/admin/",
+    "https://www.lingerer.cn/slice-simulator/",
+  ];
+  for (const url of forbiddenUrls) {
+    assert.ok(findForbiddenSitemapMatches(url).length > 0, `应拦截非公开 URL: ${url}`);
+  }
+});
+
+test("CLI 参数解析沿用 NEXT_PUBLIC_SITE_URL 与 PRISMIC_RELEASE_* 环境变量约定", () => {
+  const defaults = parseCliArgs([], {});
+  assert.equal(defaults.dir, "out");
+  assert.equal(defaults.mode, "production");
+  assert.equal(defaults.siteUrl, DEFAULT_SITE_URL);
+  assert.deepEqual(defaults.routes, ["/", "/features/medication/"]);
+
+  const fromEnv = parseCliArgs([], {
+    NEXT_PUBLIC_SITE_URL: "https://preview.lingerer.cn",
+    PRISMIC_RELEASE_ID: "rel-123",
+  });
+  assert.equal(fromEnv.mode, "staging");
+  assert.equal(fromEnv.siteUrl, "https://preview.lingerer.cn");
+
+  assert.throws(() => parseCliArgs(["--mode", "invalid"], {}));
+  assert.throws(() => parseCliArgs(["--unknown"], {}));
+});
