@@ -1,13 +1,33 @@
+.sheetKind {
+  font-weight: 400;
+  color: var(--color-content-secondary);
+}
+
+.controls {
+  margin-top: 1.5rem;
+}
+
 .paperFields {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 0.5rem 1.5rem;
   margin-bottom: 0.75rem;
   font-size: 0.875rem;
 }
 
+.paperDateValue {
+  font-variant-numeric: tabular-nums;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .logTable {
   width: 100%;
+  min-width: 36rem;
   table-layout: fixed;
   border-collapse: collapse;
 }
@@ -17,20 +37,76 @@
   border: 1px solid var(--color-hair);
 }
 
-.logTable th {
-  padding: 0.45rem 0.2rem;
+.logTable thead th {
+  padding: 0.45rem 0.25rem;
   background-color: var(--color-surface-base);
   font-size: 0.8125rem;
+  font-weight: 600;
   line-height: 1.35;
+  text-align: center;
 }
 
-.logTable th:nth-child(2),
-.logTable th:last-child {
-  width: 21%;
+.logTable thead th:nth-child(1) {
+  width: 17%;
+}
+
+.logTable thead th:nth-child(2) {
+  width: 24%;
+}
+
+.logTable thead th:nth-child(3) {
+  width: 12%;
+}
+
+.logTable thead th:nth-child(4) {
+  width: 14%;
+}
+
+.logTable thead th:nth-child(5) {
+  width: 10%;
+}
+
+.logTable thead th:nth-child(6) {
+  width: 23%;
 }
 
 .logTable td {
-  height: 1.75rem;
+  height: 1.85rem;
+}
+
+.dateCell {
+  padding: 0.4rem 0.35rem;
+  background-color: var(--color-surface-base);
+  vertical-align: top;
+  text-align: center;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.dateIso {
+  display: block;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-content-primary);
+}
+
+.dateWeekday {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--color-content-secondary);
+}
+
+.dayGroup + .dayGroup > tr:first-child > th,
+.dayGroup + .dayGroup > tr:first-child > td {
+  border-top-width: 1.5px;
+  border-top-color: var(--color-sand);
+}
+
+.printNote {
+  margin-top: 1rem;
 }
 
 @media print {
@@ -58,17 +134,88 @@
     background: Canvas;
   }
 
+  .controls {
+    display: none;
+  }
+
+  .sheetKind {
+    color: CanvasText;
+  }
+
+  .paperFields {
+    margin-bottom: 3mm;
+    font-size: 10pt;
+    color: CanvasText;
+  }
+
+  .tableWrap {
+    overflow: visible;
+  }
+
+  .logTable {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .logTable thead {
+    display: table-header-group;
+  }
+
+  .logTable tbody {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .logTable tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
   .logTable th,
   .logTable td {
     border-color: currentColor;
   }
 
-  .logTable th {
-    padding: 2mm;
+  .logTable thead th {
+    padding: 2mm 1.5mm;
     background: transparent;
+    font-size: 9.5pt;
+    color: CanvasText;
   }
 
   .logTable td {
     height: 13mm;
+  }
+
+  .weeklyTable td {
+    height: 9.8mm;
+  }
+
+  .dateCell {
+    padding: 1.8mm 1.5mm;
+    background: transparent;
+    color: CanvasText;
+  }
+
+  .dateIso {
+    font-size: 9pt;
+    color: CanvasText;
+  }
+
+  .dateWeekday {
+    font-size: 8.5pt;
+    color: CanvasText;
+  }
+
+  .dayGroup + .dayGroup > tr:first-child > th,
+  .dayGroup + .dayGroup > tr:first-child > td {
+    border-top-width: 1.4pt;
+    border-top-color: currentColor;
+  }
+
+  .printNote {
+    margin-top: 3mm;
+    font-size: 9pt;
+    color: CanvasText;
   }
 }
