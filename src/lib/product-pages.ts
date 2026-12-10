@@ -11,3 +11,12 @@ export const medicationGuide = {
   description:
     "直接查看并打印 A4 服药记录空表，分开记下计划时间和实际服用时间。查看填写示例，了解如何帮家人留记录、在萱草日签回看旧记录。",
 };
+
+export const careHandoverTool = {
+  path: "/tools/care-handover/",
+  navLabel: "照护交接表",
+  title: "家庭照护交接表",
+  seoTitle: "家庭照护交接表（A4 可打印空表）与晚班接班示例",
+  description:
+    "免登录直接打印一页 A4 空白家庭照护交接表，离线手写交接时段、已发生的事实及时间、待确认事项与下一位跟进人。附晚班家属接班虚构示例与萱草日签小程序入口。",
+};

@@ -3,6 +3,7 @@ import { PrismicNextLink } from "@prismicio/next";
 import { asLink, type Content } from "@prismicio/client";
 import { buttonClass } from "@/components/Button";
 import { Container } from "@/components/Container";
+import { careHandoverTool } from "@/lib/product-pages";
 import { filledLinks } from "@/lib/settings";
 import { site } from "@/lib/site";
 
@@ -20,6 +21,10 @@ export function SiteHeader({
   settings: Content.SettingsDocument;
 }) {
   const nav = filledLinks(settings.data.primary_nav);
+  const hasCareHandover = nav.some((item) =>
+    asLink(item)?.replace(/\/+$/, "").endsWith("/tools/care-handover"),
+  );
+  const showNav = nav.length > 0 || !hasCareHandover;
   const siteName = settings.data.site_name || site.name;
   const ctaLabel = settings.data.miniprogram_cta_label;
 
@@ -53,7 +58,7 @@ export function SiteHeader({
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-4 md:gap-8">
-            {nav.length > 0 && (
+            {showNav && (
               <nav aria-label="主导航" className="hidden md:block">
                 <ul className="flex items-center gap-8">
                   {nav.map((item, index) => (
@@ -64,6 +69,16 @@ export function SiteHeader({
                       />
                     </li>
                   ))}
+                  {!hasCareHandover && (
+                    <li>
+                      <Link
+                        href={careHandoverTool.path}
+                        className="text-body-sm text-content-secondary transition-colors hover:text-content-primary"
+                      >
+                        {careHandoverTool.navLabel}
+                      </Link>
+                    </li>
+                  )}
                 </ul>
               </nav>
             )}
@@ -78,7 +93,7 @@ export function SiteHeader({
               </Link>
             )}
 
-            {nav.length > 0 && (
+            {showNav && (
               <details className="relative md:hidden">
                 <summary
                   className="flex cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-sm text-content-secondary transition-colors hover:text-content-primary [&::-webkit-details-marker]:hidden"
@@ -104,6 +119,16 @@ export function SiteHeader({
                         />
                       </li>
                     ))}
+                    {!hasCareHandover && (
+                      <li>
+                        <Link
+                          href={careHandoverTool.path}
+                          className="block rounded-md px-3 py-2 text-sm text-content-secondary transition-colors hover:bg-surface-container hover:text-content-primary"
+                        >
+                          {careHandoverTool.navLabel}
+                        </Link>
+                      </li>
+                    )}
                   </ul>
                 </nav>
               </details>

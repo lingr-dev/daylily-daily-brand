@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { PrismicNextLink } from "@prismicio/next";
 import { PrismicRichText } from "@prismicio/react";
 import { asLink, isFilled, type Content } from "@prismicio/client";
 import { Container } from "@/components/Container";
+import { careHandoverTool } from "@/lib/product-pages";
 import { filledLinks } from "@/lib/settings";
 import { site } from "@/lib/site";
 
@@ -29,6 +31,10 @@ export function SiteFooter({
   settings: Content.SettingsDocument;
 }) {
   const nav = filledLinks(settings.data.footer_nav);
+  const hasCareHandover = nav.some((item) =>
+    asLink(item)?.replace(/\/+$/, "").endsWith("/tools/care-handover"),
+  );
+  const showNav = nav.length > 0 || !hasCareHandover;
   const siteName = settings.data.site_name || site.name;
   const tagline = settings.data.site_tagline;
   const social = settings.data.social_links.filter((item) =>
@@ -54,7 +60,7 @@ export function SiteFooter({
           </div>
 
           <div className="flex flex-col gap-6 sm:flex-row sm:gap-12">
-            {nav.length > 0 && (
+            {showNav && (
               <nav aria-label="页脚导航">
                 <ul className="grid gap-2">
                   {nav.map((item, index) => (
@@ -65,6 +71,16 @@ export function SiteFooter({
                       />
                     </li>
                   ))}
+                  {!hasCareHandover && (
+                    <li>
+                      <Link
+                        href={careHandoverTool.path}
+                        className="text-sm text-content-secondary transition-colors hover:text-content-primary"
+                      >
+                        {careHandoverTool.navLabel}
+                      </Link>
+                    </li>
+                  )}
                 </ul>
               </nav>
             )}
