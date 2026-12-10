@@ -3,31 +3,51 @@ import { PrismicNextLink } from "@prismicio/next";
 import { asLink, type Content } from "@prismicio/client";
 import { buttonClass } from "@/components/Button";
 import { Container } from "@/components/Container";
-import { careHandoverTool, medicationTimelineTool } from "@/lib/product-pages";
+import { medicationGuide, publicTools, toolsIndex } from "@/lib/product-pages";
 import { filledLinks } from "@/lib/settings";
 import { site } from "@/lib/site";
 
+function normalizeInternalPath(href: string | null | undefined): string | null {
+  if (!href) return null;
+  const cleaned = href.split(/[?#]/)[0].trim();
+  if (!cleaned) return null;
+  if (cleaned.startsWith("/")) {
+    return cleaned === "/" ? "/" : `${cleaned.replace(/\/+$/, "")}/`;
+  }
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.origin !== new URL(site.url).origin) return null;
+    return parsed.pathname === "/" ? "/" : `${parsed.pathname.replace(/\/+$/, "")}/`;
+  } catch {
+    return null;
+  }
+}
+
+const RESERVED_HEADER_PATHS = new Set<string>([
+  "/",
+  medicationGuide.path,
+  toolsIndex.path,
+  ...publicTools.map((tool) => tool.path),
+]);
+
 /**
- * 移动端菜单用原生 <details> 实现，不引入客户端 JS。
+ * 顶部主导航与移动端菜单均用原生 <details> 实现，不引入客户端 JS。
  *
- * 取舍：这样不需要新增 client component。注意它省下的是增量 JS —— App Router
- * 的 React 运行时基线本来就在（约 200KB gzip），并不会因此变成零 JS 页面。
- * <details>/<summary> 本身就是「披露控件」语义，键盘和读屏都可用。
- * 若后续设计要求带动效的抽屉菜单，改成 client component 即可。
+ * 信息架构约定：
+ * - 左侧 Logo 固定链向首页 `/`（主导航不再重复放「首页」）；
+ * - 顶栏保持克制的 4 个一级入口：用药指南、免费工具（原生下拉收口全部工具）、
+ *   以及 CMS 维护的内容栏目（如主张、更新日志）；
+ * - 所有工具路径统一由 `src/lib/product-pages.ts` 驱动，避免各页分散硬编码。
  */
 export function SiteHeader({
   settings,
 }: {
   settings: Content.SettingsDocument;
 }) {
-  const nav = filledLinks(settings.data.primary_nav);
-  const hasCareHandover = nav.some((item) =>
-    asLink(item)?.replace(/\/+$/, "").endsWith("/tools/care-handover"),
-  );
-  const hasMedicationTimeline = nav.some((item) =>
-    asLink(item)?.replace(/\/+$/, "").endsWith("/tools/medication-timeline"),
-  );
-  const showNav = nav.length > 0 || !hasCareHandover || !hasMedicationTimeline;
+  const editorialNav = filledLinks(settings.data.primary_nav).filter((item) => {
+    const path = normalizeInternalPath(asLink(item));
+    return !path || !RESERVED_HEADER_PATHS.has(path);
+  });
   const siteName = settings.data.site_name || site.name;
   const ctaLabel = settings.data.miniprogram_cta_label;
 
@@ -61,101 +81,133 @@ export function SiteHeader({
           </Link>
 
           <div className="flex items-center gap-1 sm:gap-4 md:gap-8">
-            {showNav && (
-              <nav aria-label="主导航" className="hidden md:block">
-                <ul className="flex items-center gap-8">
-                  {nav.map((item, index) => (
-                    <li key={asLink(item) ?? index}>
-                      <PrismicNextLink
-                        field={item}
-                        className="text-body-sm text-content-secondary transition-colors hover:text-content-primary"
-                      />
-                    </li>
-                  ))}
-                  {!hasCareHandover && (
-                    <li>
-                      <Link
-                        href={careHandoverTool.path}
-                        className="text-body-sm text-content-secondary transition-colors hover:text-content-primary"
-                      >
-                        {careHandoverTool.navLabel}
-                      </Link>
-                    </li>
-                  )}
-                  {!hasMedicationTimeline && (
-                    <li>
-                      <Link
-                        href={medicationTimelineTool.path}
-                        className="text-body-sm text-content-secondary transition-colors hover:text-content-primary"
-                      >
-                        {medicationTimelineTool.navLabel}
-                      </Link>
-                    </li>
-                  )}
-                </ul>
-              </nav>
-            )}
+            <nav aria-label="主导航" className="hidden md:block">
+              <ul className="flex items-center gap-7">
+                <li>
+                  <Link
+                    href={medicationGuide.path}
+                    className="text-body-sm text-content-secondary transition-colors hover:text-content-primary"
+                  >
+                    {medicationGuide.navLabel}
+                  </Link>
+                </li>
+                <li>
+                  <details className="relative">
+                    <summary className="flex cursor-pointer list-none items-center gap-1 text-body-sm text-content-secondary transition-colors hover:text-content-primary [&::-webkit-details-marker]:hidden">
+                      {toolsIndex.navLabel}
+                      <span aria-hidden="true" className="text-caption">
+                        ▾
+                      </span>
+                    </summary>
+                    <div className="absolute left-0 top-full mt-2 min-w-56 rounded-card border border-hair bg-surface-base p-2 shadow-lg">
+                      <ul className="grid gap-0.5">
+                        <li className="mb-1 border-b border-hair pb-1">
+                          <Link
+                            href={toolsIndex.path}
+                            className="block rounded-md px-3 py-2 text-sm font-medium text-content-primary transition-colors hover:bg-surface-container hover:text-brand-deep"
+                          >
+                            全部免费工具
+                          </Link>
+                        </li>
+                        {publicTools.map((tool) => (
+                          <li key={tool.path}>
+                            <Link
+                              href={tool.path}
+                              className="block rounded-md px-3 py-2 text-sm text-content-secondary transition-colors hover:bg-surface-container hover:text-content-primary"
+                            >
+                              {tool.navLabel}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </details>
+                </li>
+                {editorialNav.map((item, index) => (
+                  <li key={asLink(item) ?? index}>
+                    <PrismicNextLink
+                      field={item}
+                      className="text-body-sm text-content-secondary transition-colors hover:text-content-primary"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </nav>
 
             {/*
               「打开小程序」。二维码不做弹窗（迁移方案 §0 决策 2），
               这个按钮滚到首页底部的 CTA 区块，落点由 site.ctaAnchor 定。
             */}
             {ctaLabel && (
-              <Link href={site.ctaAnchor} className={buttonClass("primary", "whitespace-nowrap max-sm:px-3")}>
+              <Link
+                href={site.ctaAnchor}
+                className={buttonClass("primary", "whitespace-nowrap max-sm:px-3")}
+              >
                 {ctaLabel}
               </Link>
             )}
 
-            {showNav && (
-              <details className="relative md:hidden">
-                <summary
-                  className="flex cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-sm text-content-secondary transition-colors hover:text-content-primary [&::-webkit-details-marker]:hidden"
-                  aria-label="打开菜单"
-                >
-                  <span className="grid gap-1" aria-hidden="true">
-                    <span className="block h-px w-5 bg-current" />
-                    <span className="block h-px w-5 bg-current" />
-                    <span className="block h-px w-5 bg-current" />
-                  </span>
-                  菜单
-                </summary>
-                <nav
-                  aria-label="主导航"
-                  className="absolute right-0 top-full mt-2 min-w-44 rounded-card border border-hair bg-surface-base p-2 shadow-lg"
-                >
-                  <ul className="grid">
-                    {nav.map((item, index) => (
-                      <li key={asLink(item) ?? index}>
-                        <PrismicNextLink
-                          field={item}
+            <details className="relative md:hidden">
+              <summary
+                className="flex cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-md px-2 py-1.5 text-sm text-content-secondary transition-colors hover:text-content-primary [&::-webkit-details-marker]:hidden"
+                aria-label="打开菜单"
+              >
+                <span className="grid gap-1" aria-hidden="true">
+                  <span className="block h-px w-5 bg-current" />
+                  <span className="block h-px w-5 bg-current" />
+                  <span className="block h-px w-5 bg-current" />
+                </span>
+                菜单
+              </summary>
+              <nav
+                aria-label="移动端主导航"
+                className="absolute right-0 top-full mt-2 min-w-52 rounded-card border border-hair bg-surface-base p-2 shadow-lg"
+              >
+                <ul className="grid gap-0.5">
+                  <li>
+                    <Link
+                      href={medicationGuide.path}
+                      className="block rounded-md px-3 py-2 text-sm text-content-secondary transition-colors hover:bg-surface-container hover:text-content-primary"
+                    >
+                      {medicationGuide.navLabel}
+                    </Link>
+                  </li>
+                  {editorialNav.map((item, index) => (
+                    <li key={asLink(item) ?? index}>
+                      <PrismicNextLink
+                        field={item}
+                        className="block rounded-md px-3 py-2 text-sm text-content-secondary transition-colors hover:bg-surface-container hover:text-content-primary"
+                      />
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-2 border-t border-hair pt-2">
+                  <p className="px-3 py-1 text-caption font-medium text-content-secondary">
+                    {toolsIndex.navLabel}
+                  </p>
+                  <ul className="grid gap-0.5">
+                    <li>
+                      <Link
+                        href={toolsIndex.path}
+                        className="block rounded-md px-3 py-2 text-sm font-medium text-content-primary transition-colors hover:bg-surface-container hover:text-brand-deep"
+                      >
+                        全部免费工具
+                      </Link>
+                    </li>
+                    {publicTools.map((tool) => (
+                      <li key={tool.path}>
+                        <Link
+                          href={tool.path}
                           className="block rounded-md px-3 py-2 text-sm text-content-secondary transition-colors hover:bg-surface-container hover:text-content-primary"
-                        />
+                        >
+                          {tool.navLabel}
+                        </Link>
                       </li>
                     ))}
-                    {!hasCareHandover && (
-                      <li>
-                        <Link
-                          href={careHandoverTool.path}
-                          className="block rounded-md px-3 py-2 text-sm text-content-secondary transition-colors hover:bg-surface-container hover:text-content-primary"
-                        >
-                          {careHandoverTool.navLabel}
-                        </Link>
-                      </li>
-                    )}
-                    {!hasMedicationTimeline && (
-                      <li>
-                        <Link
-                          href={medicationTimelineTool.path}
-                          className="block rounded-md px-3 py-2 text-sm text-content-secondary transition-colors hover:bg-surface-container hover:text-content-primary"
-                        >
-                          {medicationTimelineTool.navLabel}
-                        </Link>
-                      </li>
-                    )}
                   </ul>
-                </nav>
-              </details>
-            )}
+                </div>
+              </nav>
+            </details>
           </div>
         </div>
       </Container>

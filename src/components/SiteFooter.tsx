@@ -3,7 +3,7 @@ import { PrismicNextLink } from "@prismicio/next";
 import { PrismicRichText } from "@prismicio/react";
 import { asLink, isFilled, type Content } from "@prismicio/client";
 import { Container } from "@/components/Container";
-import { careHandoverTool, medicationTimelineTool } from "@/lib/product-pages";
+import { publicTools, toolsIndex } from "@/lib/product-pages";
 import { filledLinks } from "@/lib/settings";
 import { site } from "@/lib/site";
 
@@ -25,29 +25,80 @@ const socialLabels: Record<string, string> = {
   x: "X",
 };
 
+function normalizeInternalPath(href: string | null | undefined): string | null {
+  if (!href) return null;
+  const cleaned = href.split(/[?#]/)[0].trim();
+  if (!cleaned) return null;
+  if (cleaned.startsWith("/")) {
+    return cleaned === "/" ? "/" : `${cleaned.replace(/\/+$/, "")}/`;
+  }
+  try {
+    const parsed = new URL(cleaned);
+    if (parsed.origin !== new URL(site.url).origin) return null;
+    return parsed.pathname === "/" ? "/" : `${parsed.pathname.replace(/\/+$/, "")}/`;
+  } catch {
+    return null;
+  }
+}
+
+const TOOL_PATHS = new Set<string>([
+  toolsIndex.path,
+  ...publicTools.map((tool) => tool.path),
+]);
+
+const ABOUT_AND_LEGAL_PATHS = new Set<string>(["/about/", "/privacy/", "/terms/"]);
+
+const PRODUCT_FALLBACK_LINKS = [
+  { path: "/beliefs/", label: "产品主张" },
+  { path: "/changelog/", label: "更新日志" },
+] as const;
+
+const LEGAL_FALLBACK_LINKS = [
+  { path: "/about/", label: "关于萱草日签" },
+  { path: "/privacy/", label: "隐私政策" },
+  { path: "/terms/", label: "用户协议" },
+] as const;
+
 export function SiteFooter({
   settings,
 }: {
   settings: Content.SettingsDocument;
 }) {
-  const nav = filledLinks(settings.data.footer_nav);
-  const hasCareHandover = nav.some((item) =>
-    asLink(item)?.replace(/\/+$/, "").endsWith("/tools/care-handover"),
+  const cmsFooterNav = filledLinks(settings.data.footer_nav);
+  const cmsProductLinks = cmsFooterNav.filter((item) => {
+    const path = normalizeInternalPath(asLink(item));
+    return (
+      path !== "/" &&
+      (!path || (!TOOL_PATHS.has(path) && !ABOUT_AND_LEGAL_PATHS.has(path)))
+    );
+  });
+  const cmsLegalLinks = cmsFooterNav.filter((item) => {
+    const path = normalizeInternalPath(asLink(item));
+    return Boolean(path && ABOUT_AND_LEGAL_PATHS.has(path));
+  });
+  const cmsProductPaths = new Set(
+    cmsProductLinks
+      .map((item) => normalizeInternalPath(asLink(item)))
+      .filter((path): path is string => Boolean(path)),
   );
-  const hasMedicationTimeline = nav.some((item) =>
-    asLink(item)?.replace(/\/+$/, "").endsWith("/tools/medication-timeline"),
+  const cmsLegalPaths = new Set(
+    cmsLegalLinks
+      .map((item) => normalizeInternalPath(asLink(item)))
+      .filter((path): path is string => Boolean(path)),
   );
-  const showNav = nav.length > 0 || !hasCareHandover || !hasMedicationTimeline;
+
   const siteName = settings.data.site_name || site.name;
   const tagline = settings.data.site_tagline;
   const social = settings.data.social_links.filter((item) =>
     isFilled.link(item.link),
   );
+  const linkClass =
+    "text-sm text-content-secondary transition-colors hover:text-content-primary";
 
   return (
     <footer className="mt-auto border-t border-hair bg-surface-container">
       <Container className="py-12">
-        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,22rem)_1fr] lg:items-start lg:gap-12">
           <div className="max-w-sm">
             <p className="text-base font-semibold text-content-primary">{siteName}</p>
             {tagline && (
@@ -62,43 +113,95 @@ export function SiteFooter({
             )}
           </div>
 
-          <div className="flex flex-col gap-6 sm:flex-row sm:gap-12">
-            {showNav && (
-              <nav aria-label="页脚导航">
-                <ul className="grid gap-2">
-                  {nav.map((item, index) => (
+          <div className="grid gap-8 sm:grid-cols-3">
+            <nav aria-labelledby="footer-nav-tools">
+              <p
+                id="footer-nav-tools"
+                className="text-caption font-semibold text-content-primary"
+              >
+                免费打印工具
+              </p>
+              <ul className="mt-3 grid gap-2">
+                <li>
+                  <Link href={toolsIndex.path} className={linkClass}>
+                    全部免费工具
+                  </Link>
+                </li>
+                {publicTools.map((tool) => (
+                  <li key={tool.path}>
+                    <Link href={tool.path} className={linkClass}>
+                      {tool.footerLabel}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-labelledby="footer-nav-product">
+              <p
+                id="footer-nav-product"
+                className="text-caption font-semibold text-content-primary"
+              >
+                产品与内容
+              </p>
+              <ul className="mt-3 grid gap-2">
+                <li>
+                  <Link href="/" className={linkClass}>
+                    首页
+                  </Link>
+                </li>
+                {cmsProductLinks.map((item, index) => (
+                  <li key={asLink(item) ?? index}>
+                    <PrismicNextLink field={item} className={linkClass} />
+                  </li>
+                ))}
+                {PRODUCT_FALLBACK_LINKS.filter(
+                  (item) => !cmsProductPaths.has(item.path),
+                ).map((item) => (
+                  <li key={item.path}>
+                    <Link href={item.path} className={linkClass}>
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div>
+              <nav aria-labelledby="footer-nav-about">
+                <p
+                  id="footer-nav-about"
+                  className="text-caption font-semibold text-content-primary"
+                >
+                  关于与合规
+                </p>
+                <ul className="mt-3 grid gap-2">
+                  {!cmsLegalPaths.has("/about/") && (
+                    <li>
+                      <Link href="/about/" className={linkClass}>
+                        关于萱草日签
+                      </Link>
+                    </li>
+                  )}
+                  {cmsLegalLinks.map((item, index) => (
                     <li key={asLink(item) ?? index}>
-                      <PrismicNextLink
-                        field={item}
-                        className="text-sm text-content-secondary transition-colors hover:text-content-primary"
-                      />
+                      <PrismicNextLink field={item} className={linkClass} />
                     </li>
                   ))}
-                  {!hasCareHandover && (
-                    <li>
-                      <Link
-                        href={careHandoverTool.path}
-                        className="text-sm text-content-secondary transition-colors hover:text-content-primary"
-                      >
-                        {careHandoverTool.navLabel}
+                  {LEGAL_FALLBACK_LINKS.filter(
+                    (item) =>
+                      item.path !== "/about/" && !cmsLegalPaths.has(item.path),
+                  ).map((item) => (
+                    <li key={item.path}>
+                      <Link href={item.path} className={linkClass}>
+                        {item.label}
                       </Link>
                     </li>
-                  )}
-                  {!hasMedicationTimeline && (
-                    <li>
-                      <Link
-                        href={medicationTimelineTool.path}
-                        className="text-sm text-content-secondary transition-colors hover:text-content-primary"
-                      >
-                        {medicationTimelineTool.navLabel}
-                      </Link>
-                    </li>
-                  )}
+                  ))}
                 </ul>
               </nav>
-            )}
-
-            <ContactBlock settings={settings} />
+              <ContactBlock settings={settings} />
+            </div>
           </div>
         </div>
 
@@ -210,7 +313,7 @@ function ContactBlock({ settings }: { settings: Content.SettingsDocument }) {
   if (!contact_email && !contact_phone && !contact_address) return null;
 
   return (
-    <div className="grid gap-2 text-sm text-content-secondary">
+    <div className="mt-4 grid gap-2 border-t border-hair pt-4 text-sm text-content-secondary">
       {contact_email && (
         <a
           href={`mailto:${contact_email}`}

@@ -29,9 +29,13 @@
 ## 官方资料
 
 - [产品介绍](https://www.lingerer.cn/): 了解健康手帐，扫码打开小程序。
+- [免费打印工具总览](https://www.lingerer.cn/tools/): 免登录使用的四款 A4 打印与本地整理工具入口。
 - [用药记录指南](https://www.lingerer.cn/features/medication/): 查看如何录入已有计划、记录用药和帮助家人代记。
 - [A4 服药记录表](https://www.lingerer.cn/features/medication/#medication-log): 用浏览器打印空表，分开记录计划时间和实际服用时间。
+- [家庭照护交接表](https://www.lingerer.cn/tools/care-handover/): 免登录打印一页 A4 空白交接表，适合家人轮流照护时记录事实与待确认事项。
 - [复诊准备清单](https://www.lingerer.cn/tools/visit-checklist/): 复诊前逐项核对用药历史、调整日期、已有资料和想问医生的问题，支持勾选与 A4 打印。
+- [用药安排时间轴](https://www.lingerer.cn/tools/medication-timeline/): 在浏览器本地按起止日期整理不同阶段的既有用药安排并打印 A4。
+- [关于萱草日签](https://www.lingerer.cn/about/): 了解萱草日签的团队与产品初衷。
 - [更新日志](https://www.lingerer.cn/changelog/): 按日期查看完整版本记录。
 - [萱草主张](https://www.lingerer.cn/beliefs/): 了解产品的设计理念。
 - [隐私政策](https://www.lingerer.cn/privacy/): 查看个人信息的处理方式。

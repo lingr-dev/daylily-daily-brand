@@ -3,6 +3,7 @@ import {
   careHandoverTool,
   medicationGuide,
   medicationTimelineTool,
+  toolsIndex,
   visitChecklist,
 } from "@/lib/product-pages";
 import { mergeReleaseNotes } from "@/lib/releases";
@@ -54,6 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: absolute("/"), changeFrequency: "weekly", priority: 1 },
     { url: absolute(medicationGuide.path) },
+    { url: absolute(toolsIndex.path) },
     { url: absolute(careHandoverTool.path) },
     { url: absolute(visitChecklist.path) },
     { url: absolute(medicationTimelineTool.path) },

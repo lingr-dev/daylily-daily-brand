@@ -2,6 +2,7 @@ import Link from "next/link";
 import { buttonClass } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { MiniProgramAccess } from "@/components/MiniProgramAccess";
+import { RelatedTools } from "@/components/RelatedTools";
 import {
   careHandoverTool,
   medicationGuide,
@@ -235,6 +236,8 @@ export default function MedicationTimelinePage() {
           </div>
         </Container>
       </section>
+
+      <RelatedTools currentPath={medicationTimelineTool.path} />
 
       <MiniProgramAccess
         qrSrc="/assets/qrcode-medication-guide.png"

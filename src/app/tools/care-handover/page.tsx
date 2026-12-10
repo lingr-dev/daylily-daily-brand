@@ -2,6 +2,7 @@ import Link from "next/link";
 import { buttonClass } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { MiniProgramAccess } from "@/components/MiniProgramAccess";
+import { RelatedTools } from "@/components/RelatedTools";
 import { careHandoverTool, medicationGuide } from "@/lib/product-pages";
 import { buildMetadata } from "@/lib/seo";
 import styles from "./care-handover.module.css";
@@ -451,6 +452,8 @@ export default function CareHandoverPage() {
           </div>
         </Container>
       </section>
+
+      <RelatedTools currentPath={careHandoverTool.path} />
 
       <MiniProgramAccess
         qrSrc="/assets/qrcode-public-intro.png"

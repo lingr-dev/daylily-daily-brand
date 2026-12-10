@@ -31,6 +31,7 @@ export type SeoCheckOptions = {
   routes?: readonly string[];
   requiredInternalLinks?: readonly InternalLinkExpectation[];
   requiredJsonLdRoutes?: readonly string[];
+  requiredSitewideRoutes?: readonly string[];
 };
 
 export type SeoCheckFailure = {
@@ -64,6 +65,14 @@ export type InternalLinkCheckSummary = {
   ok: boolean;
 };
 
+export type SitewideNavCheckSummary = {
+  checked: boolean;
+  checkedRoutes: string[];
+  missingRoutes: string[];
+  summary: string;
+  ok: boolean;
+};
+
 export type SeoCheckResult = {
   ok: boolean;
   mode: SeoCheckMode;
@@ -72,6 +81,7 @@ export type SeoCheckResult = {
   routes: string[];
   pages: PageCheckSummary[];
   internalLinks: InternalLinkCheckSummary[];
+  sitewideNav: SitewideNavCheckSummary;
   robots: {
     filePath: string;
     summary: string;
@@ -199,6 +209,8 @@ export type ExtractedHtmlSeo = {
   metaRobots: string[];
   jsonLdScripts: { index: number; raw: string }[];
   links: string[];
+  hasSitewideChrome: boolean;
+  sitewideLinks: string[];
 };
 
 export function extractHtmlSeo(html: string): ExtractedHtmlSeo {
@@ -263,6 +275,20 @@ export function extractHtmlSeo(html: string): ExtractedHtmlSeo {
     }
   }
 
+  const chromeBlocks: string[] = [];
+  for (const match of html.matchAll(/<(header|footer)\b[^>]*>[\s\S]*?<\/\1>/gi)) {
+    chromeBlocks.push(match[0]);
+  }
+  const sitewideLinks: string[] = [];
+  for (const block of chromeBlocks) {
+    for (const match of block.matchAll(/<a\b([^>]*?)>/gi)) {
+      const attrs = parseAttributes(match[1]);
+      if (attrs.href !== undefined) {
+        sitewideLinks.push(attrs.href.trim());
+      }
+    }
+  }
+
   return {
     titles,
     descriptions,
@@ -272,6 +298,8 @@ export function extractHtmlSeo(html: string): ExtractedHtmlSeo {
     metaRobots,
     jsonLdScripts,
     links,
+    hasSitewideChrome: chromeBlocks.length > 0,
+    sitewideLinks,
   };
 }
 
@@ -414,6 +442,23 @@ function resolveSameOriginLinkPathname(href: string, fromRoute: string, siteUrl:
   }
 }
 
+function requiresSitewideNavEntry(pathname: string): boolean {
+  const normalized = normalizeRoute(pathname);
+  if (
+    normalized === "/features/medication/" ||
+    normalized === "/tools/" ||
+    normalized.startsWith("/tools/") ||
+    normalized === "/about/" ||
+    normalized === "/beliefs/" ||
+    normalized === "/changelog/" ||
+    normalized === "/privacy/" ||
+    normalized === "/terms/"
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export function checkStaticSeo(options: SeoCheckOptions): SeoCheckResult {
   const dir = resolve(options.dir);
   const siteUrl = normalizeSiteUrl(options.siteUrl);
@@ -449,6 +494,13 @@ export function checkStaticSeo(options: SeoCheckOptions): SeoCheckResult {
       routes,
       pages,
       internalLinks,
+      sitewideNav: {
+        checked: false,
+        checkedRoutes: [],
+        missingRoutes: [],
+        summary: "未检查（导出目录不存在）",
+        ok: false,
+      },
       robots: { filePath: "robots.txt", summary: "未检查（导出目录不存在）", ok: false },
       sitemap: { filePath: "sitemap.xml", urlCount: 0, summary: "未检查（导出目录不存在）", ok: false },
       failures,
@@ -830,6 +882,7 @@ export function checkStaticSeo(options: SeoCheckOptions): SeoCheckResult {
   const sitemapBefore = failures.length;
   let sitemapUrlCount = 0;
   let sitemapSummary = "";
+  const sitemapSameOriginPaths: string[] = [];
 
   if (!existsSync(sitemapAbs)) {
     failures.push({
@@ -889,6 +942,8 @@ export function checkStaticSeo(options: SeoCheckOptions): SeoCheckResult {
             expected: `域名为 ${siteUrl}`,
             actual: `${loc} (域名 ${parsedLoc.origin})`,
           });
+        } else {
+          sitemapSameOriginPaths.push(normalizeRoute(parsedLoc.pathname));
         }
 
         const forbiddenMatches = findForbiddenSitemapMatches(loc);
@@ -945,6 +1000,59 @@ export function checkStaticSeo(options: SeoCheckOptions): SeoCheckResult {
   }
   const sitemapOk = failures.length === sitemapBefore;
 
+  // 5. 全站导航覆盖守卫（防止核心工具页或 /about/ 再次沦为孤岛页）
+  const homeExtracted = extractedByRoute.get("/");
+  let sitewideNav: SitewideNavCheckSummary = {
+    checked: false,
+    checkedRoutes: [],
+    missingRoutes: [],
+    summary: "跳过（当前样本不含 <header>/<footer> 或为预发模式）",
+    ok: true,
+  };
+
+  if (options.mode === "production" && homeExtracted?.hasSitewideChrome) {
+    const navPaths = new Set<string>();
+    for (const href of homeExtracted.sitewideLinks) {
+      const resolved = resolveSameOriginLinkPathname(href, "/", siteUrl);
+      if (resolved) navPaths.add(normalizeRoute(resolved));
+    }
+
+    const expectedNavRoutes = new Set<string>(
+      (options.requiredSitewideRoutes ?? []).map(normalizeRoute),
+    );
+    for (const path of sitemapSameOriginPaths) {
+      if (requiresSitewideNavEntry(path)) {
+        expectedNavRoutes.add(path);
+      }
+    }
+
+    const checkedRoutes = [...expectedNavRoutes].sort();
+    const missingRoutes: string[] = [];
+    for (const route of checkedRoutes) {
+      if (!navPaths.has(route)) {
+        missingRoutes.push(route);
+        failures.push({
+          rule: "sitewide-nav-orphan",
+          target: `index.html (<header>/<footer>) -> ${route}`,
+          message: "公开核心页面未在全站主导航或页脚提供入口（存在孤岛页风险）",
+          expected: `在 <header> 或 <footer> 中包含指向 ${route} 的规范链接`,
+          actual: `未在 <header> 或 <footer> 中找到 ${route}`,
+        });
+      }
+    }
+
+    const navOk = missingRoutes.length === 0;
+    sitewideNav = {
+      checked: true,
+      checkedRoutes,
+      missingRoutes,
+      summary: navOk
+        ? `覆盖 ${checkedRoutes.length}/${checkedRoutes.length} 个公开核心与工具页，无孤岛遗漏`
+        : `缺少 ${missingRoutes.length}/${checkedRoutes.length} 个全站入口 (${missingRoutes.join(", ")})`,
+      ok: navOk,
+    };
+  }
+
   return {
     ok: failures.length === 0,
     mode: options.mode,
@@ -953,6 +1061,7 @@ export function checkStaticSeo(options: SeoCheckOptions): SeoCheckResult {
     routes,
     pages,
     internalLinks,
+    sitewideNav,
     robots: { filePath: robotsRel, summary: robotsSummary, ok: robotsOk },
     sitemap: {
       filePath: sitemapRel,
@@ -993,6 +1102,10 @@ export function formatReport(result: SeoCheckResult, displayDir?: string): strin
     lines.push(
       `${link.ok ? "✓" : "✗"} 内链: ${link.from} -> ${link.to} (命中 ${link.matchedHrefs.length} 处，导出文件 ${link.targetFile} ${link.targetExists ? "存在" : "不存在"})`,
     );
+  }
+
+  if (result.sitewideNav.checked) {
+    lines.push(`${result.sitewideNav.ok ? "✓" : "✗"} 全站导航: ${result.sitewideNav.summary}`);
   }
 
   lines.push(`${result.robots.ok ? "✓" : "✗"} ${result.robots.filePath}: ${result.robots.summary}`);

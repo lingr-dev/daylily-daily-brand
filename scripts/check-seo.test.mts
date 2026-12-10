@@ -194,3 +194,46 @@ test("CLI 参数解析沿用 NEXT_PUBLIC_SITE_URL 与 PRISMIC_RELEASE_* 环境�
   assert.throws(() => parseCliArgs(["--mode", "invalid"], {}));
   assert.throws(() => parseCliArgs(["--unknown"], {}));
 });
+
+test("全站导航守卫：含 header/footer 时，核心工具页或 /about/ 漏挂入口会报错", () => {
+  withClonedFixture("prod-valid", (dir) => {
+    const homeFile = join(dir, "index.html");
+    const withChrome = readFileSync(homeFile, "utf8").replace(
+      "<main id=\"main\">",
+      `<header><a href="/">萱草日签</a><a href="/features/medication/">用药指南</a><a href="/tools/">免费工具</a></header>
+      <main id="main">`,
+    ).replace(
+      "</main>",
+      `</main>
+      <footer><a href="/features/medication/">服药记录表</a><a href="/tools/">全部工具</a><a href="/beliefs/">主张</a></footer>`,
+    );
+    writeFileSync(homeFile, withChrome, "utf8");
+
+    const sitemapFile = join(dir, "sitemap.xml");
+    const withExtraUrls = readFileSync(sitemapFile, "utf8").replace(
+      "</urlset>",
+      `<url><loc>https://www.lingerer.cn/tools/</loc></url>
+<url><loc>https://www.lingerer.cn/tools/visit-checklist/</loc></url>
+<url><loc>https://www.lingerer.cn/about/</loc></url>
+</urlset>`,
+    );
+    writeFileSync(sitemapFile, withExtraUrls, "utf8");
+
+    const failed = checkStaticSeo({ dir, mode: "production", siteUrl: DEFAULT_SITE_URL });
+    assert.equal(failed.ok, false);
+    assert.equal(failed.sitewideNav.checked, true);
+    assert.deepEqual(failed.sitewideNav.missingRoutes, ["/about/", "/tools/visit-checklist/"]);
+    assert.ok(failed.failures.some((f) => f.rule === "sitewide-nav-orphan" && f.target.includes("/tools/visit-checklist/")));
+    assert.ok(failed.failures.some((f) => f.rule === "sitewide-nav-orphan" && f.target.includes("/about/")));
+
+    // 补齐 footer 入口后通过
+    const fixedHome = withChrome.replace(
+      "</footer>",
+      `<a href="/tools/visit-checklist/">复诊准备清单</a><a href="/about/">关于萱草日签</a></footer>`,
+    );
+    writeFileSync(homeFile, fixedHome, "utf8");
+    const passed = checkStaticSeo({ dir, mode: "production", siteUrl: DEFAULT_SITE_URL });
+    assert.equal(passed.ok, true, JSON.stringify(passed.failures));
+    assert.equal(passed.sitewideNav.ok, true);
+  });
+});
