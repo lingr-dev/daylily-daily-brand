@@ -2,7 +2,7 @@ import Link from "next/link";
 import { buttonClass } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { MiniProgramAccess } from "@/components/MiniProgramAccess";
-import { medicationGuide } from "@/lib/product-pages";
+import { medicationGuide, medicationTimelineTool } from "@/lib/product-pages";
 import { buildMetadata } from "@/lib/seo";
 import { MedicationLogSheet } from "./MedicationLogSheet";
 import styles from "./medication-log.module.css";
@@ -54,6 +54,9 @@ export default function MedicationPage() {
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a href="#medication-log" className={buttonClass("primary")}>生成可打印记录表</a>
+              <Link href={medicationTimelineTool.path} className={buttonClass("secondary")}>
+                整理用药阶段时间轴
+              </Link>
               <a href="#cta" className={buttonClass("secondary")}>查看小程序码</a>
             </div>
           </div>

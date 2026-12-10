@@ -3,7 +3,7 @@ import { PrismicNextLink } from "@prismicio/next";
 import { PrismicRichText } from "@prismicio/react";
 import { asLink, isFilled, type Content } from "@prismicio/client";
 import { Container } from "@/components/Container";
-import { careHandoverTool } from "@/lib/product-pages";
+import { careHandoverTool, medicationTimelineTool } from "@/lib/product-pages";
 import { filledLinks } from "@/lib/settings";
 import { site } from "@/lib/site";
 
@@ -34,7 +34,10 @@ export function SiteFooter({
   const hasCareHandover = nav.some((item) =>
     asLink(item)?.replace(/\/+$/, "").endsWith("/tools/care-handover"),
   );
-  const showNav = nav.length > 0 || !hasCareHandover;
+  const hasMedicationTimeline = nav.some((item) =>
+    asLink(item)?.replace(/\/+$/, "").endsWith("/tools/medication-timeline"),
+  );
+  const showNav = nav.length > 0 || !hasCareHandover || !hasMedicationTimeline;
   const siteName = settings.data.site_name || site.name;
   const tagline = settings.data.site_tagline;
   const social = settings.data.social_links.filter((item) =>
@@ -78,6 +81,16 @@ export function SiteFooter({
                         className="text-sm text-content-secondary transition-colors hover:text-content-primary"
                       >
                         {careHandoverTool.navLabel}
+                      </Link>
+                    </li>
+                  )}
+                  {!hasMedicationTimeline && (
+                    <li>
+                      <Link
+                        href={medicationTimelineTool.path}
+                        className="text-sm text-content-secondary transition-colors hover:text-content-primary"
+                      >
+                        {medicationTimelineTool.navLabel}
                       </Link>
                     </li>
                   )}

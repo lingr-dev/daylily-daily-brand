@@ -1,0 +1,276 @@
+.axisHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--color-hair);
+  padding-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-content-secondary);
+}
+
+.axisTickMid {
+  text-align: center;
+}
+
+.axisTickEnd {
+  text-align: right;
+}
+
+.trackList {
+  display: grid;
+  gap: 0.875rem;
+  margin-top: 0.875rem;
+}
+
+.trackRow {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.trackMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.trackTitle {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-content-primary);
+  overflow-wrap: anywhere;
+}
+
+.trackDates {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-content-secondary);
+}
+
+.trackRail {
+  position: relative;
+  height: 1.5rem;
+  width: 100%;
+  border-radius: 0.375rem;
+  border: 1px solid var(--color-hair);
+  background-color: var(--color-surface-base);
+  overflow: hidden;
+}
+
+.trackBar {
+  position: absolute;
+  top: 0.1875rem;
+  bottom: 0.1875rem;
+  min-width: 0.625rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--color-brand-deep);
+  background-color: var(--color-brand-wash);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 0.375rem;
+  box-sizing: border-box;
+}
+
+.trackBarAlt {
+  border-color: var(--color-tile-plans-ink);
+  background-color: var(--color-tile-plans-from);
+}
+
+.trackBarOngoing {
+  border-right-style: dashed;
+  border-top-right-radius: 0.125rem;
+  border-bottom-right-radius: 0.125rem;
+}
+
+.ongoingArrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-content-primary);
+}
+
+.printMetaRow {
+  display: none;
+}
+
+.detailTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.detailTable th,
+.detailTable td {
+  border: 1px solid var(--color-hair);
+  padding: 0.5rem 0.625rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.detailTable thead th {
+  background-color: var(--color-surface-base);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-content-secondary);
+}
+
+.detailTable tbody tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.blankPrintTable {
+  display: none;
+}
+
+.noPrint {
+  display: block;
+}
+
+@media print {
+  @page medication-timeline {
+    size: A4 portrait;
+    margin: 11mm 12mm;
+  }
+
+  :global(body):has(.sheet) {
+    display: block;
+    min-height: 0;
+    color: CanvasText;
+    background: Canvas;
+  }
+
+  :global(body):has(.sheet) > :not(:global(main)),
+  :global(main):has(> .sheet) > :not(.sheet) {
+    display: none;
+  }
+
+  .sheet {
+    page: medication-timeline;
+    color: CanvasText;
+    border: 0;
+    background: Canvas;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .noPrint {
+    display: none;
+  }
+
+  .printMetaRow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1.25rem;
+    margin-top: 2mm;
+    margin-bottom: 2.5mm;
+    border: 1px solid currentColor;
+    padding: 1.5mm 2.5mm;
+    font-size: 9pt;
+    color: CanvasText;
+  }
+
+  .axisHeader {
+    border-bottom-color: currentColor;
+    padding-bottom: 1.5mm;
+    color: CanvasText;
+    font-size: 8.5pt;
+  }
+
+  .trackList {
+    gap: 2mm;
+    margin-top: 2mm;
+  }
+
+  .trackMeta {
+    margin-bottom: 1mm;
+  }
+
+  .trackTitle {
+    font-size: 9pt;
+    color: CanvasText;
+  }
+
+  .trackDates {
+    font-size: 8.5pt;
+    color: CanvasText;
+  }
+
+  .trackRail {
+    height: 4.8mm;
+    border-color: currentColor;
+    background-color: transparent;
+  }
+
+  .trackBar {
+    top: 0.6mm;
+    bottom: 0.6mm;
+    border-width: 1pt;
+    border-color: CanvasText;
+    background-color: var(--color-brand-wash);
+  }
+
+  .trackBarAlt {
+    border-color: CanvasText;
+    background-color: var(--color-tile-plans-from);
+  }
+
+  .ongoingArrow {
+    font-size: 7.5pt;
+    color: CanvasText;
+  }
+
+  .detailTable {
+    table-layout: fixed;
+    font-size: 8.5pt;
+    color: CanvasText;
+  }
+
+  .detailTable thead {
+    display: table-header-group;
+  }
+
+  .detailTable th,
+  .detailTable td {
+    border-color: currentColor;
+    padding: 1.5mm 1.8mm;
+    color: CanvasText;
+    overflow-wrap: anywhere;
+  }
+
+  .detailTable thead th {
+    background: transparent;
+    font-size: 8.5pt;
+    color: CanvasText;
+  }
+
+  .blankPrintTable {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 3mm;
+    font-size: 9pt;
+  }
+
+  .blankPrintTable th,
+  .blankPrintTable td {
+    border: 1px solid currentColor;
+    padding: 2mm;
+    text-align: left;
+  }
+
+  .blankPrintTable td {
+    height: 11mm;
+  }
+}

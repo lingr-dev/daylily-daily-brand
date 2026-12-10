@@ -20,3 +20,12 @@ export const careHandoverTool = {
   description:
     "免登录直接打印一页 A4 空白家庭照护交接表，离线手写交接时段、已发生的事实及时间、待确认事项与下一位跟进人。附晚班家属接班虚构示例与萱草日签小程序入口。",
 };
+
+export const medicationTimelineTool = {
+  path: "/tools/medication-timeline/",
+  navLabel: "用药时间轴",
+  title: "用药安排时间轴",
+  seoTitle: "用药安排时间轴（浏览器本地整理与 A4 打印）",
+  description:
+    "在浏览器本地把已有的不同阶段用药安排按起止日期排成可查看、可打印的时间轴。支持添加、编辑、删除与一键清空，重叠阶段按原输入并列保留，不上传、不留存输入内容。",
+};
