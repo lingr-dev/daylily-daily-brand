@@ -354,10 +354,36 @@ export function parseRobotsTxt(content: string): ParsedRobotsTxt {
   return { groups, sitemaps };
 }
 
+export type ParsedSitemapEntry = {
+  loc?: string;
+  lastmod?: string;
+};
+
 export type ParsedSitemapXml = {
   hasUrlset: boolean;
   locs: string[];
+  entries: ParsedSitemapEntry[];
 };
+
+const W3C_DATETIME_RE =
+  /^\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01])(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?)?)?$/;
+
+export function isValidW3cDatetime(value: string): boolean {
+  const trimmed = value.trim();
+  if (!W3C_DATETIME_RE.test(trimmed)) return false;
+  if (trimmed.length >= 10) {
+    const [year, month, day] = trimmed.slice(0, 10).split("-").map(Number);
+    const probe = new Date(Date.UTC(year, month - 1, day));
+    if (
+      probe.getUTCFullYear() !== year ||
+      probe.getUTCMonth() !== month - 1 ||
+      probe.getUTCDate() !== day
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
 
 export function parseSitemapXml(content: string): ParsedSitemapXml {
   const hasOpen = /<urlset\b[^>]*>/i.test(content);
@@ -371,7 +397,18 @@ export function parseSitemapXml(content: string): ParsedSitemapXml {
     if (value) locs.push(value);
   }
 
-  return { hasUrlset, locs };
+  const entries: ParsedSitemapEntry[] = [];
+  for (const urlMatch of content.matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/gi)) {
+    const block = urlMatch[1];
+    const locMatch = block.match(/<loc\b[^>]*>([\s\S]*?)<\/loc>/i);
+    const lastmodMatch = block.match(/<lastmod\b[^>]*>([\s\S]*?)<\/lastmod>/i);
+    entries.push({
+      loc: locMatch ? decodeHtmlEntities(locMatch[1]).trim() : undefined,
+      lastmod: lastmodMatch ? decodeHtmlEntities(lastmodMatch[1]).trim() : undefined,
+    });
+  }
+
+  return { hasUrlset, locs, entries };
 }
 
 function collectJsonLdTypes(node: unknown): string[] {
@@ -955,6 +992,18 @@ export function checkStaticSeo(options: SeoCheckOptions): SeoCheckResult {
             message: `生产 sitemap 误列入登录页、私人工作区或非公开路径（命中 ${detail}）`,
             expected: "仅包含公开可收录页面，排除登录页与私人工作区",
             actual: loc,
+          });
+        }
+      }
+
+      for (const entry of parsedSitemap.entries) {
+        if (entry.lastmod !== undefined && !isValidW3cDatetime(entry.lastmod)) {
+          failures.push({
+            rule: "sitemap-lastmod",
+            target: entry.loc ? `${sitemapRel} -> ${entry.loc}` : sitemapRel,
+            message: "生产 sitemap 的 <lastmod> 日期不符合 W3C Datetime 规范（如 +0000 缺少时区冒号会被 GSC 报 Invalid date）",
+            expected: "合法 W3C Datetime（如 YYYY-MM-DD 或 YYYY-MM-DDTHH:mm:ssZ / ±hh:mm）",
+            actual: entry.lastmod || "(空字符串)",
           });
         }
       }

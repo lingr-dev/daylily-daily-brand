@@ -9,6 +9,7 @@ import {
   checkStaticSeo,
   DEFAULT_SITE_URL,
   findForbiddenSitemapMatches,
+  isValidW3cDatetime,
   parseCliArgs,
 } from "./check-seo.mts";
 
@@ -235,5 +236,39 @@ test("全站导航守卫：含 header/footer 时，核心工具页或 /about/ �
     const passed = checkStaticSeo({ dir, mode: "production", siteUrl: DEFAULT_SITE_URL });
     assert.equal(passed.ok, true, JSON.stringify(passed.failures));
     assert.equal(passed.sitewideNav.ok, true);
+  });
+});
+
+test("sitemap <lastmod> 校验：拒绝 Prismic +0000 无冒号偏移与非法日期，接受 W3C Datetime", () => {
+  assert.equal(isValidW3cDatetime("2026-12-04"), true);
+  assert.equal(isValidW3cDatetime("2026-12-04T00:00:00Z"), true);
+  assert.equal(isValidW3cDatetime("2026-12-04T00:00:00.000Z"), true);
+  assert.equal(isValidW3cDatetime("2026-12-04T08:00:00+08:00"), true);
+  assert.equal(isValidW3cDatetime("2026-12-04T00:00:00+0000"), false);
+  assert.equal(isValidW3cDatetime("2026-02-30"), false);
+
+  withClonedFixture("prod-valid", (dir) => {
+    const sitemapFile = join(dir, "sitemap.xml");
+    const broken = readFileSync(sitemapFile, "utf8").replace(
+      "<loc>https://www.lingerer.cn/</loc>",
+      "<loc>https://www.lingerer.cn/</loc>\n<lastmod>2026-12-04T00:00:00+0000</lastmod>",
+    );
+    writeFileSync(sitemapFile, broken, "utf8");
+
+    const failed = checkStaticSeo({ dir, mode: "production", siteUrl: DEFAULT_SITE_URL });
+    assert.equal(failed.ok, false);
+    assert.ok(
+      failed.failures.some(
+        (f) =>
+          f.rule === "sitemap-lastmod" &&
+          f.target.includes("https://www.lingerer.cn/") &&
+          f.actual === "2026-12-04T00:00:00+0000",
+      ),
+    );
+
+    const fixed = broken.replace("2026-12-04T00:00:00+0000", "2026-12-04T00:00:00.000Z");
+    writeFileSync(sitemapFile, fixed, "utf8");
+    const passed = checkStaticSeo({ dir, mode: "production", siteUrl: DEFAULT_SITE_URL });
+    assert.equal(passed.ok, true, JSON.stringify(passed.failures));
   });
 });
