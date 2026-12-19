@@ -651,47 +651,10 @@ async function main() {
   }
 
 
-  /* ── 法务页占位 ──────────────────────────────────────────────────────
-     页脚链到 /privacy 与 /terms。静态导出下链到不存在的路径就是硬 404，
-     所以先建两页把链接接上。
-
-     ⚠️ 正文是空的，只写了「内容整理中」。隐私政策与用户协议是法律文本，
-     不能由脚本编造 —— **上线前必须由人补齐真正的条款**。国内主体做了 ICP
-     备案，这两页的实质内容是合规要求，不是可选项。 */
-  for (const [uid, title, note] of [
-    ["privacy", "隐私政策", "我们如何收集、使用与保护你的信息。"],
-    ["terms", "用户协议", "使用萱草日签时你我各自的权利与责任。"],
-  ] as const) {
-    upsert(
-      `page/${uid}`,
-      {
-        type: "page",
-        uid,
-        lang: LANG,
-        data: {
-          meta_title: title,
-          meta_description: note,
-          meta_image: undefined,
-          slices: [
-            {
-              slice_type: "hero",
-              variation: "default",
-              primary: {
-                anchor_id: "",
-                eyebrow: "",
-                heading: h1(title),
-                body: p(note, "内容整理中，上线前补齐。"),
-                primary_link: { link_type: "Any" as const },
-                secondary_link: { link_type: "Any" as const },
-              },
-              items: [],
-            },
-          ],
-        },
-      },
-      title,
-    );
-  }
+  /* ── 法务页说明 ──────────────────────────────────────────────────────
+     /privacy/ 与 /terms/ 已改为仓内静态页（src/app/privacy/page.tsx 与
+     src/app/terms/page.tsx），纳入 Git 版本管理，不再由 Prismic `page`
+     类型写入占位文档。 */
 
   /* ── 执行 ───────────────────────────────────────────────────────────── */
   if (queued === 0) {

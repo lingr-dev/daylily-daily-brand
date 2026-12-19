@@ -1,5 +1,10 @@
 import type { MetadataRoute } from "next";
 import {
+  LEGAL_STATIC_PAGE_UIDS,
+  privacyPageMeta,
+  termsPageMeta,
+} from "@/lib/legal";
+import {
   careHandoverTool,
   medicationGuide,
   medicationTimelineTool,
@@ -84,12 +89,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.8,
     },
-    ...pages.map((page) => ({
-      url: absolute(`/${page.uid}/`),
-      lastModified: toSitemapLastMod(page.last_publication_date),
-      changeFrequency: "monthly" as const,
+    {
+      url: absolute(privacyPageMeta.path),
+      lastModified: privacyPageMeta.updatedAtIso,
+      changeFrequency: "monthly",
       priority: 0.7,
-    })),
+    },
+    {
+      url: absolute(termsPageMeta.path),
+      lastModified: termsPageMeta.updatedAtIso,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    ...pages
+      .filter((page) => !LEGAL_STATIC_PAGE_UIDS.has(page.uid))
+      .map((page) => ({
+        url: absolute(`/${page.uid}/`),
+        lastModified: toSitemapLastMod(page.last_publication_date),
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      })),
     ...posts.map((post) => ({
       url: absolute(`/news/${post.uid}/`),
       lastModified: toSitemapLastMod(post.last_publication_date),

@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { SliceZone } from "@prismicio/react";
+import { LEGAL_STATIC_PAGE_UIDS } from "@/lib/legal";
 import { buildMetadata } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { createClient } from "@/prismicio";
 import { components } from "@/slices";
 
 /**
- * 通用页面：关于我们、解决方案、联系我们、隐私政策 … 都是这一个类型，
+ * 通用页面：关于我们、解决方案、联系我们 … 都是这一个类型，
  * 内容完全由 slice 拼装，加页面不需要开发介入。
+ *
+ * 隐私政策（/privacy/）与用户协议（/terms/）已迁出为仓内静态页纳入 Git 管理，
+ * generateStaticParams 中显式排除，避免与 Prismic 旧占位文档冲突。
  */
 export default async function Page({ params }: PageProps<"/[uid]">) {
   const { uid } = await params;
@@ -41,5 +45,7 @@ export async function generateMetadata({
 export async function generateStaticParams() {
   const pages = await createClient().getAllByType("page");
 
-  return pages.map((page) => ({ uid: page.uid }));
+  return pages
+    .filter((page) => !LEGAL_STATIC_PAGE_UIDS.has(page.uid))
+    .map((page) => ({ uid: page.uid }));
 }
