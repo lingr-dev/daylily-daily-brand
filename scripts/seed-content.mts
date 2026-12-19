@@ -214,7 +214,7 @@ async function main() {
           url: "http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=42011102005624",
         },
         baidu_analytics_id: "",
-        contact_email: "",
+        contact_email: "lingerer_dev@163.com",
         contact_phone: "",
         contact_address: "",
         social_links: [],
@@ -495,8 +495,9 @@ async function main() {
       uid: "about",
       lang: LANG,
       data: {
-        meta_title: "关于我们",
-        meta_description: "萱草日签是谁，为什么做这件事。",
+        meta_title: "关于萱草日签",
+        meta_description:
+          "了解萱草日签的出发点、设计坚持、当前可用形态与独立维护者联系方式。面向个人与家庭的安静健康手帐。",
         meta_image: undefined,
         slices: [
           {
@@ -504,18 +505,131 @@ async function main() {
             variation: "default",
             primary: {
               anchor_id: "",
-              eyebrow: "关于我们",
-              heading: h1("让健康成为家人之间最温柔的日常"),
-              body: p("这是一篇占位页面，内容待补。"),
-              primary_link: { link_type: "Any" as const },
-              secondary_link: { link_type: "Any" as const },
+              eyebrow: "关于萱草日签",
+              heading: h1("一本安静的健康手帐，为自己，也为了在乎的家人"),
+              body: p(
+                "萱草日签是一款面向个人与家庭的健康手帐，用来整理已有的用药与日常安排、留存实际记录，并保留方案变化时的真实来路。目前由独立开发者持续设计、开发与维护。",
+              ),
+              primary_link: navLink("/beliefs/", "阅读萱草主张"),
+              secondary_link: navLink("/tools/", "免费打印工具"),
+            },
+            items: [],
+          },
+          {
+            slice_type: "rich_text",
+            variation: "default",
+            primary: {
+              content: [
+                { type: "heading2" as const, text: "为什么做萱草日签", spans: [] },
+                {
+                  type: "paragraph" as const,
+                  text: "做萱草日签的出发点很朴素：当自己或家人开始面对长期的用药与补剂安排，尤其是方案隔一段时间就会调整、或者需要几位家人轮流照看时，日常工具很快就会力不从心。",
+                  spans: [],
+                },
+                {
+                  type: "paragraph" as const,
+                  text: "闹钟只负责到点响，响完以后到底吃没吃、几点吃的并没有留痕；备忘录和纸条写过一阵就会变乱；家人建群在微信里一遍遍问「早上那片吃了吗」，问的人心里悬着，被问的人也觉得像在应付检查。更麻烦的是，一旦医生调整了方案，旧记录和现在的新安排混在一起，复诊前想回头核对「上个月那几天到底是怎么吃的」，常常谁也说不清。",
+                  spans: [],
+                },
+                {
+                  type: "paragraph" as const,
+                  text: "我们希望有一本真正顺手的小工具，能把「准备怎么做」和「实际发生了什么」清清楚楚地分开记，并在方案变化后依然留得住过去的背景。",
+                  spans: [],
+                },
+                {
+                  type: "paragraph" as const,
+                  text: "「萱草」在中国传统里寓意忘忧，也常寄托对家人的牵挂；「日签」意味着每天安静落笔的一页记录。它不想成为催促人打卡的闹钟或考评表，只希望在你和家人需要核对时，翻开就能看到清楚的事实。",
+                  spans: [],
+                },
+              ] as prismic.RichTextField,
+            },
+            items: [],
+          },
+          {
+            slice_type: "feature_grid",
+            variation: "card",
+            primary: {
+              anchor_id: "principles",
+              heading: h2("我们坚持的三件事"),
+              body: p("把复杂留给背后的数据结构，把安静和清楚留给每天打开它的人。"),
+              columns: "3",
+              items: [
+                {
+                  icon: "time-line",
+                  title: "安排和事实分开记",
+                  description: p(
+                    "计划表达「准备怎样做」，记录表达「实际发生了什么」。哪怕后来调整了用药方案，回看旧记录时仍保留当时对应的安排与来路。",
+                  ),
+                },
+                {
+                  icon: "parent-line",
+                  title: "个人可用，协作有边界",
+                  description: p(
+                    "一个人就能完整使用；需要家人一起照护时，按明确授权分清谁能看、谁能记，不把家庭关系默认等同于互相看见一切。",
+                  ),
+                },
+                {
+                  icon: "eye-line",
+                  title: "只整理事实，不替人下判断",
+                  description: p(
+                    "不做医学诊断，不给用药或剂量建议，也不把漏记判成失败。我们把记录整理清楚，把判断留给医生、药师和真正做决定的人。",
+                  ),
+                },
+              ],
+            },
+            items: [],
+          },
+          {
+            slice_type: "rich_text",
+            variation: "default",
+            primary: {
+              content: [
+                { type: "heading2" as const, text: "现在的形态与使用方式", spans: [] },
+                {
+                  type: "list-item" as const,
+                  text: "微信小程序（萱草日签丨用药助手用药记录）：当前正式服务入口，支持个人手帐、照护手帐与交换手帐，在微信搜一搜「萱草日签」即可打开。",
+                  spans: [],
+                },
+                {
+                  type: "list-item" as const,
+                  text: "官网免费打印工具（www.lingerer.cn/tools/）：免登录、仅在浏览器本地运行的四款 A4 打印与整理工具（服药记录表、家庭照护交接表、复诊准备清单、用药安排时间轴），给习惯纸面记录或想先试一试的人一个顺手的选择。",
+                  spans: [],
+                },
+                {
+                  type: "list-item" as const,
+                  text: "持续公开的迭代与理念：你可以在站内「萱草主张」阅读我们的产品取舍，在「更新日志」查看每个版本具体改了什么。",
+                  spans: [],
+                },
+                { type: "heading2" as const, text: "谁在维护它", spans: [] },
+                {
+                  type: "paragraph" as const,
+                  text: "萱草日签目前由独立开发者设计、开发与维护。我们不靠广告和售卖用户健康数据盈利，已完成网站 ICP 备案、微信小程序备案及公安联网备案。关于个人信息的收集范围、本地工具隐私边界以及非医疗免责条款，你随时可以在站内查阅《隐私政策》与《用户协议》。",
+                  spans: [],
+                },
+                { type: "heading2" as const, text: "联系与反馈", spans: [] },
+                {
+                  type: "paragraph" as const,
+                  text: "如果你在使用中遇到不顺手的地方、发现错误，或对产品有建议，欢迎随时联系我：",
+                  spans: [],
+                },
+                {
+                  type: "list-item" as const,
+                  text: "微信小程序内：进入「我的 → 帮助与反馈」直接留言",
+                  spans: [],
+                },
+                {
+                  type: "list-item" as const,
+                  text: "电子邮箱：lingerer_dev@163.com",
+                  spans: [],
+                },
+              ] as prismic.RichTextField,
             },
             items: [],
           },
         ],
       },
     },
-    "关于我们",
+    "关于萱草日签",
   );
 
 
