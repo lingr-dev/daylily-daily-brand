@@ -1,5 +1,37 @@
 [
   {
+    "uid": "v2026-12-20",
+    "version": "v2026.12.20",
+    "released_at": "2026-12-20",
+    "title": "新增交换手帐，支持多阶段与递变用药计划",
+    "summary": [
+      "复杂的分阶段吃法和亲友互伴都能记清，临时漏记的用药也留足了补记时间。"
+    ],
+    "is_major": true,
+    "changes": [
+      {
+        "kind": "feature",
+        "description": "交换手帐，双方确认后只读互见计划与记录，可互发鼓励卡片。"
+      },
+      {
+        "kind": "feature",
+        "description": "多阶段用药计划，支持自动递变用量、临时例外与 14 天预览。"
+      },
+      {
+        "kind": "feature",
+        "description": "计划可设形态图标、餐前餐后与避忌说明，支持归类与标签。"
+      },
+      {
+        "kind": "improvement",
+        "description": "随手记支持补记 30 天内用药，计划改动详情改用自然中文展示。"
+      },
+      {
+        "kind": "fix",
+        "description": "网络异常时，首页加载重试可能卡死。"
+      }
+    ]
+  },
+  {
     "uid": "v2026-12-04",
     "version": "v2026.12.04",
     "released_at": "2026-12-04",
