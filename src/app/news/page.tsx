@@ -14,11 +14,16 @@ const orderings = [
 ];
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await createClient().getSingle("news_index");
+  const [page, settings] = await Promise.all([
+    createClient().getSingle("news_index"),
+    getSettings(),
+  ]);
 
   return buildMetadata({
     data: page.data,
     fallbackTitle: "新闻动态",
+    shortTitleSuffix: "产品上线动态、公告与团队近况",
+    siteName: settings.data.site_name,
     path: "/news/",
   });
 }

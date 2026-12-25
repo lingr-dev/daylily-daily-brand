@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asText, type Content } from "@prismicio/client";
 import { SliceZone } from "@prismicio/react";
 import { LEGAL_STATIC_PAGE_UIDS } from "@/lib/legal";
 import { buildMetadata } from "@/lib/seo";
@@ -29,13 +30,33 @@ export default async function Page({ params }: PageProps<"/[uid]">) {
   );
 }
 
+function extractHeroHeading(
+  slices: Content.PageDocumentData["slices"],
+): string {
+  for (const slice of slices) {
+    if (slice.slice_type === "hero") {
+      return asText(slice.primary.heading);
+    }
+  }
+  return "";
+}
+
 export async function generateMetadata({
   params,
 }: PageProps<"/[uid]">): Promise<Metadata> {
   const { uid } = await params;
-  const page = await createClient().getByUID("page", uid);
+  const [page, settings] = await Promise.all([
+    createClient().getByUID("page", uid),
+    getSettings(),
+  ]);
+  const heroHeading = extractHeroHeading(page.data.slices);
 
-  return buildMetadata({ data: page.data, path: `/${uid}/` });
+  return buildMetadata({
+    data: page.data,
+    shortTitleSuffix: heroHeading || "面向个人与家庭的健康手帐介绍",
+    siteName: settings.data.site_name,
+    path: `/${uid}/`,
+  });
 }
 
 /**

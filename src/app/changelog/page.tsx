@@ -29,11 +29,16 @@ import { components } from "@/slices";
  */
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await createClient().getSingle("release_index");
+  const [page, settings] = await Promise.all([
+    createClient().getSingle("release_index"),
+    getSettings(),
+  ]);
 
   return buildMetadata({
     data: page.data,
     fallbackTitle: "更新日志",
+    shortTitleSuffix: "产品版本迭代记录与功能更新说明",
+    siteName: settings.data.site_name,
     path: "/changelog/",
   });
 }

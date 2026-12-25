@@ -103,6 +103,9 @@ export const DEFAULT_REQUIRED_INTERNAL_LINKS: readonly InternalLinkExpectation[]
   { from: "/", to: "/features/medication/" },
 ];
 export const DEFAULT_REQUIRED_JSONLD_ROUTES: readonly string[] = ["/"];
+/** Bing Webmaster Site Scan 的 <title> 长度护栏（防止 Title too short / Title too long） */
+export const MIN_TITLE_LENGTH = 15;
+export const MAX_TITLE_LENGTH = 70;
 
 /**
  * 生产 sitemap 禁止收录的路径段（按 `/` 分段后忽略大小写及 `.html` 后缀精确匹配）。
@@ -587,6 +590,22 @@ export function checkStaticSeo(options: SeoCheckOptions): SeoCheckResult {
             ? "(缺失)"
             : `${extracted.titles.length} 个 (${extracted.titles.join(" | ") || "空字符串"})`,
       });
+    } else if (title.length < MIN_TITLE_LENGTH) {
+      failures.push({
+        rule: "title-too-short",
+        target: targetLabel,
+        message: `<title> 过短（${title.length} 字符），容易触发 Bing Webmaster「Title too short」错误`,
+        expected: `至少 ${MIN_TITLE_LENGTH} 个字符的描述性标题`,
+        actual: `"${title}"（${title.length} 字符）`,
+      });
+    } else if (title.length > MAX_TITLE_LENGTH) {
+      failures.push({
+        rule: "title-too-long",
+        target: targetLabel,
+        message: `<title> 过长（${title.length} 字符），容易触发搜索引擎标题截断或「Title too long」错误`,
+        expected: `不超过 ${MAX_TITLE_LENGTH} 个字符`,
+        actual: `"${title}"（${title.length} 字符）`,
+      });
     }
 
     const description = extracted.descriptions[0];
@@ -1024,9 +1043,58 @@ export function checkStaticSeo(options: SeoCheckOptions): SeoCheckResult {
         }
       }
 
+      // 全站公开页 <title> 长度回归守卫：覆盖 sitemap 中所有已导出 HTML，避免非默认抽检页漏出过短/过长标题
+      const checkedRouteSet = new Set(routes);
+      let checkedSitemapTitles = 0;
+      for (const sitemapRoute of new Set(sitemapSameOriginPaths)) {
+        if (checkedRouteSet.has(sitemapRoute)) continue;
+        const relFile = routeToHtmlFile(sitemapRoute);
+        const absFile = join(dir, relFile);
+        if (!existsSync(absFile)) continue;
+
+        checkedSitemapTitles += 1;
+        const html = readFileSync(absFile, "utf8");
+        const extracted = extractHtmlSeo(html);
+        const targetLabel = `${sitemapRoute} (${relFile})`;
+        const pageTitle = extracted.titles[0];
+
+        if (extracted.titles.length !== 1 || !pageTitle) {
+          failures.push({
+            rule: "title",
+            target: targetLabel,
+            message: "公开页面必须包含唯一且非空的 <title>",
+            expected: "1 个非空 <title>",
+            actual:
+              extracted.titles.length === 0
+                ? "(缺失)"
+                : `${extracted.titles.length} 个 (${extracted.titles.join(" | ") || "空字符串"})`,
+          });
+        } else if (pageTitle.length < MIN_TITLE_LENGTH) {
+          failures.push({
+            rule: "title-too-short",
+            target: targetLabel,
+            message: `<title> 过短（${pageTitle.length} 字符），容易触发 Bing Webmaster「Title too short」错误`,
+            expected: `至少 ${MIN_TITLE_LENGTH} 个字符的描述性标题`,
+            actual: `"${pageTitle}"（${pageTitle.length} 字符）`,
+          });
+        } else if (pageTitle.length > MAX_TITLE_LENGTH) {
+          failures.push({
+            rule: "title-too-long",
+            target: targetLabel,
+            message: `<title> 过长（${pageTitle.length} 字符），容易触发搜索引擎标题截断或「Title too long」错误`,
+            expected: `不超过 ${MAX_TITLE_LENGTH} 个字符`,
+            actual: `"${pageTitle}"（${pageTitle.length} 字符）`,
+          });
+        }
+      }
+
+      const titleAuditNote =
+        checkedSitemapTitles > 0
+          ? `，额外抽验 ${checkedSitemapTitles} 个公开页 <title> 长度`
+          : "";
       sitemapSummary =
         failures.length === sitemapBefore
-          ? `共 ${sitemapUrlCount} 条 URL，包含 ${routes.length}/${routes.length} 条必需规范 URL，未发现登录页或私人工作区`
+          ? `共 ${sitemapUrlCount} 条 URL，包含 ${routes.length}/${routes.length} 条必需规范 URL，未发现登录页或私人工作区${titleAuditNote}`
           : `共 ${sitemapUrlCount} 条 URL，未通过（${failures.length - sitemapBefore} 项不符，见下方失败详情）`;
     } else {
       // staging 预发模式：src/app/sitemap.ts 返回空数组 -> 空 <urlset>

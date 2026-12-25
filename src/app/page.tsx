@@ -11,14 +11,19 @@ import { getSettings } from "@/lib/settings";
 import { createClient } from "@/prismicio";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await createClient().getSingle("homepage");
+  const [page, settings] = await Promise.all([
+    createClient().getSingle("homepage"),
+    getSettings(),
+  ]);
 
   return buildMetadata({
     data: {
-      meta_title: homeCopy.title,
+      meta_title: homeCopy.seoTitle,
       meta_description: homeCopy.description,
       meta_image: page.data.meta_image,
     },
+    siteName: settings.data.site_name,
+    absoluteTitle: true,
     path: "/",
   });
 }

@@ -70,11 +70,17 @@ export async function generateMetadata({
   params,
 }: PageProps<"/beliefs/[uid]">): Promise<Metadata> {
   const { uid } = await params;
-  const post = await createClient().getByUID("belief", uid);
+  const [post, settings] = await Promise.all([
+    createClient().getByUID("belief", uid),
+    getSettings(),
+  ]);
 
   return buildMetadata({
     data: post.data,
     fallbackTitle: asText(post.data.title),
+    sectionSuffix: "萱草主张",
+    shortTitleSuffix: "萱草主张与健康手帐设计理念",
+    siteName: settings.data.site_name,
     path: `/beliefs/${uid}/`,
   });
 }

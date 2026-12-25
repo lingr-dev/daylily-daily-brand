@@ -22,6 +22,7 @@ export const legalMeta = {
 export const privacyPageMeta = {
   path: "/privacy/",
   title: "隐私政策",
+  seoTitle: "隐私政策与个人信息保护说明（官网及微信小程序）",
   description:
     "萱草日签官方网站与「萱草日签丨用药助手用药记录」微信小程序的个人信息收集范围、使用规则、本地工具隐私边界、账户注销及联系方式说明。",
   updatedAt: legalMeta.updatedAt,
@@ -31,6 +32,7 @@ export const privacyPageMeta = {
 export const termsPageMeta = {
   path: "/terms/",
   title: "用户协议",
+  seoTitle: "用户协议与服务使用条款（非医疗边界与照护说明）",
   description:
     "使用萱草日签官方网站及「萱草日签丨用药助手用药记录」微信小程序的服务范围、非医疗免责边界、家庭照护代管责任与账户注销规则。",
   updatedAt: legalMeta.updatedAt,

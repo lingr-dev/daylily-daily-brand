@@ -9,11 +9,13 @@ import { getSettings } from "@/lib/settings";
 import { components } from "@/slices";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getBeliefIndex();
+  const [page, settings] = await Promise.all([getBeliefIndex(), getSettings()]);
 
   return buildMetadata({
     data: page.data,
     fallbackTitle: "萱草主张",
+    shortTitleSuffix: "产品设计理念、人群与功能取舍",
+    siteName: settings.data.site_name,
     path: "/beliefs/",
   });
 }

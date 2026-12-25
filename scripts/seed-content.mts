@@ -237,7 +237,7 @@ async function main() {
       type: "homepage",
       lang: LANG,
       data: {
-        meta_title: "萱草日签 - 你和家人的健康手帐",
+        meta_title: "萱草日签 | 你和家人的健康手帐（用药计划与服药记录）",
         meta_description:
           "用药有安排，日常有记录。萱草日签是一款为长辈设计的微信小程序：一家人看到同一份安排，什么时候记都算数，安排改动先核对再生效，每条记录都带着它发生时的那份安排。",
         meta_image: undefined,
@@ -461,7 +461,7 @@ async function main() {
       type: "news_index",
       lang: LANG,
       data: {
-        meta_title: "新闻动态",
+        meta_title: "新闻动态：产品上线动态、公告与团队近况",
         meta_description: "萱草日签的产品与团队动态。",
         meta_image: undefined,
         slices: [
@@ -495,7 +495,7 @@ async function main() {
       uid: "about",
       lang: LANG,
       data: {
-        meta_title: "关于萱草日签",
+        meta_title: "关于萱草日签：一本安静的健康手帐，为自己，也为了在乎的家人",
         meta_description:
           "了解萱草日签的出发点、设计坚持、当前可用形态与独立维护者联系方式。面向个人与家庭的安静健康手帐。",
         meta_image: undefined,
@@ -670,7 +670,7 @@ async function main() {
       type: "release_index",
       lang: LANG,
       data: {
-        meta_title: "更新日志",
+        meta_title: "更新日志：产品版本迭代记录与功能更新说明",
         meta_description: "萱草日签每一版改了什么。",
         meta_image: undefined,
         slices: [

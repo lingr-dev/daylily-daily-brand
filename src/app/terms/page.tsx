@@ -11,7 +11,7 @@ import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   data: {
-    meta_title: termsPageMeta.title,
+    meta_title: termsPageMeta.seoTitle,
     meta_description: termsPageMeta.description,
   },
   path: termsPageMeta.path,

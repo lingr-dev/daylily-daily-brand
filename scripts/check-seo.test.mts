@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -270,5 +270,59 @@ test("sitemap <lastmod> 校验：拒绝 Prismic +0000 无冒号偏移与非法�
     writeFileSync(sitemapFile, fixed, "utf8");
     const passed = checkStaticSeo({ dir, mode: "production", siteUrl: DEFAULT_SITE_URL });
     assert.equal(passed.ok, true, JSON.stringify(passed.failures));
+  });
+});
+
+test("标题长度守卫：拦截过短（<15 字符）与过长（>70 字符）标题，并覆盖 sitemap 中的其他公开页", () => {
+  withClonedFixture("prod-valid", (dir) => {
+    const homeFile = join(dir, "index.html");
+    const originalHome = readFileSync(homeFile, "utf8");
+
+    // 1. 首页标题过短
+    writeFileSync(
+      homeFile,
+      originalHome.replace(/<title>[^<]*<\/title>/, "<title>你和家人的健康手帐</title>"),
+      "utf8",
+    );
+    const tooShort = checkStaticSeo({ dir, mode: "production", siteUrl: DEFAULT_SITE_URL });
+    assert.equal(tooShort.ok, false);
+    assert.ok(tooShort.failures.some((f) => f.rule === "title-too-short" && f.target.includes("index.html")));
+
+    // 2. 首页标题过长
+    const overlyLongTitle = "萱草日签".repeat(20);
+    writeFileSync(
+      homeFile,
+      originalHome.replace(/<title>[^<]*<\/title>/, `<title>${overlyLongTitle}</title>`),
+      "utf8",
+    );
+    const tooLong = checkStaticSeo({ dir, mode: "production", siteUrl: DEFAULT_SITE_URL });
+    assert.equal(tooLong.ok, false);
+    assert.ok(tooLong.failures.some((f) => f.rule === "title-too-long" && f.target.includes("index.html")));
+
+    // 3. 恢复首页后，sitemap 中其他公开页（如 /about/）标题过短也应被拦截
+    writeFileSync(homeFile, originalHome, "utf8");
+    mkdirSync(join(dir, "about"), { recursive: true });
+    writeFileSync(
+      join(dir, "about/index.html"),
+      `<!DOCTYPE html><html lang="zh-CN"><head><title>关于萱草日签</title></head><body><h1>关于</h1></body></html>`,
+      "utf8",
+    );
+    const sitemapFile = join(dir, "sitemap.xml");
+    writeFileSync(
+      sitemapFile,
+      readFileSync(sitemapFile, "utf8").replace(
+        "</urlset>",
+        "<url><loc>https://www.lingerer.cn/about/</loc></url>\n</urlset>",
+      ),
+      "utf8",
+    );
+
+    const secondaryShort = checkStaticSeo({ dir, mode: "production", siteUrl: DEFAULT_SITE_URL });
+    assert.equal(secondaryShort.ok, false);
+    assert.ok(
+      secondaryShort.failures.some(
+        (f) => f.rule === "title-too-short" && f.target.includes("/about/"),
+      ),
+    );
   });
 });

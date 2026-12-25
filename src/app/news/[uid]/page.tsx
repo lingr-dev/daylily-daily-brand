@@ -73,11 +73,17 @@ export async function generateMetadata({
   params,
 }: PageProps<"/news/[uid]">): Promise<Metadata> {
   const { uid } = await params;
-  const post = await createClient().getByUID("news_post", uid);
+  const [post, settings] = await Promise.all([
+    createClient().getByUID("news_post", uid),
+    getSettings(),
+  ]);
 
   return buildMetadata({
     data: post.data,
     fallbackTitle: asText(post.data.title),
+    sectionSuffix: "新闻动态",
+    shortTitleSuffix: "个人与家庭健康手帐官网新闻动态",
+    siteName: settings.data.site_name,
     path: `/news/${uid}/`,
   });
 }

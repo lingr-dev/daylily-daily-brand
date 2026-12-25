@@ -64,7 +64,7 @@ const navLink = (url: string, text: string) => ({
 });
 
 const aboutData = {
-  meta_title: "关于萱草日签",
+  meta_title: "关于萱草日签：一本安静的健康手帐，为自己，也为了在乎的家人",
   meta_description:
     "了解萱草日签的出发点、设计坚持、当前可用形态与独立维护者联系方式。面向个人与家庭的安静健康手帐。",
   meta_image: undefined,

@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/Container";
+
+export const metadata: Metadata = {
+  title: "页面不存在（404）- 健康手帐官网",
+  description: "你访问的页面不存在，可能链接已失效或页面已下线，请返回萱草日签首页继续浏览。",
+};
 
 export default function NotFound() {
   return (

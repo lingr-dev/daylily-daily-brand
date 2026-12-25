@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { BaiduAnalytics } from "@/components/BaiduAnalytics";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { homeCopy } from "@/lib/product-pages";
+import { DEFAULT_BRAND_NAME } from "@/lib/seo-title";
 import { getSettings } from "@/lib/settings";
 import { site } from "@/lib/site";
 import { isReleaseBuild } from "@/prismicio";
@@ -10,15 +12,18 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
   const name = settings.data.site_name || site.name;
+  const tagline = settings.data.site_tagline || site.description;
+  const defaultTitle =
+    name === DEFAULT_BRAND_NAME ? homeCopy.seoTitle : `${name} | ${tagline}`;
 
   return {
     /** OG 图与 canonical 需要绝对地址；静态导出下这个值构建期烘死，由 CI 注入 */
     metadataBase: new URL(site.url),
     title: {
-      default: name,
+      default: defaultTitle,
       template: `%s | ${name}`,
     },
-    description: settings.data.site_tagline || site.description,
+    description: tagline,
     openGraph: {
       type: "website",
       siteName: name,
